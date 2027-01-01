@@ -550,12 +550,12 @@
       object-fit: contain;
     }
 
-    /* Clean Clipped Video Player Frame */
+    /* Full Uncropped Video Player Frame with Clean Rotation */
     .vid-stage {
       position: relative;
-      width: 94vw;
+      width: 96vw;
       max-width: 720px;
-      height: 74vh;
+      height: 76vh;
       border-radius: 14px;
       overflow: hidden;
       background: #000;
@@ -566,17 +566,14 @@
     }
 
     .vid-stage.rotated {
-      width: 72vh;
-      height: 92vw;
+      width: 74vh;
+      height: 94vw;
       transform: rotate(90deg);
     }
 
     .vid-stage iframe {
-      position: absolute;
-      top: -54px;
-      left: 0;
       width: 100%;
-      height: calc(100% + 112px);
+      height: 100%;
       border: none;
       background: #000;
     }
@@ -1097,7 +1094,7 @@
       </div>
     </div>
 
-    <!-- PANE 2: FOLDERS, COVERS & LINKS -->
+    <!-- PANE 2: FOLDERS, COVERS & SINGLE GOOGLE DRIVE LINK -->
     <div class="admin-pane" id="paneFolders">
       <div class="admin-form-wrap">
         <div id="adminFoldersEditorList"></div>
@@ -1416,7 +1413,6 @@
       location.hash = "";
     };
 
-    // Stops any playing video iframe immediately by clearing slider HTML
     window.closeLightboxViewer = function () {
       document.getElementById("sliderTrack").innerHTML = "";
       document.getElementById("lightboxView").classList.remove("active");
@@ -1472,7 +1468,7 @@
         statusEl.style.display = "none";
         gridEl.innerHTML = currentGalleryItems.map((item, idx) => `
           <div class="grid-tile" onclick="location.hash='gallery/${folder.id}/${idx}'">
-            <img src="${item.thumb}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w800';" loading="lazy" alt="Gallery">
+            <img src="${item.thumb}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w1000';" loading="lazy" alt="Gallery">
             ${item.type === "video" ? '<span class="video-badge">▶ Video</span>' : ''}
           </div>
         `).join("");
@@ -1496,14 +1492,14 @@
           return `
             <div class="slide-item">
               <div class="vid-stage" id="vidStage_${idx}">
-                <iframe src="https://drive.google.com/file/d/${item.id}/preview?rm=minimal" allow="autoplay; fullscreen"></iframe>
+                <iframe src="https://drive.google.com/file/d/${item.id}/preview" allow="autoplay; fullscreen"></iframe>
               </div>
             </div>
           `;
         }
         return `
           <div class="slide-item">
-            <img src="${item.src}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w1600';" alt="Full View">
+            <img src="https://lh3.googleusercontent.com/d/${item.id}=w2000" onerror="this.onerror=null;this.src='${item.src}';" alt="High Quality View">
           </div>
         `;
       }).join("");
@@ -1531,7 +1527,6 @@
       const track = document.getElementById("sliderTrack");
       const idx = Math.round(track.scrollLeft / window.innerWidth);
       if (idx !== currentSlideIdx) {
-        // Reload previous iframe if user swipes away from a playing video so its audio stops
         const prevItem = currentGalleryItems[currentSlideIdx];
         if (prevItem && prevItem.type === "video") {
           const prevStage = document.getElementById(`vidStage_${currentSlideIdx}`);
@@ -1655,8 +1650,8 @@
             <img src="${f.cover}" id="prevCover_${i}" class="cover-mini" alt="Cover">
             <input type="file" accept="image/*" style="font-size:0.78rem; color:#d4d4d8;" onchange="openFreehandCropper(event, ${i})">
           </div>
-          <label>Cloud Album Link</label>
-          <input type="url" id="folderLinkIn_${i}" class="text-input" placeholder="Paste folder link" value="${f.sourceLink || ""}"
+          <label>Google Drive Folder Link</label>
+          <input type="url" id="folderLinkIn_${i}" class="text-input" placeholder="Paste Google Drive folder link" value="${f.sourceLink || ""}"
             oninput="siteState.folders[${i}].sourceLink = this.value.trim()"
             onchange="siteState.folders[${i}].sourceLink = this.value.trim()">
         </div>
