@@ -550,84 +550,54 @@
       object-fit: contain;
     }
 
-    /* Clean Custom Short-Video Player (No Drive Popups or Big Icons) */
-    .custom-vid-wrap {
+    /* Clean Video Player Frame (Blocks Top-Right Drive Popout Icon + Supports Clean Rotation) */
+    .vid-stage {
       position: relative;
+      width: 94vw;
+      max-width: 720px;
+      height: 74vh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, width 0.3s ease, height 0.3s ease;
+    }
+
+    .vid-stage.rotated {
+      width: 72vh;
+      height: 92vw;
+      transform: rotate(90deg);
+    }
+
+    .vid-stage iframe {
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .custom-vid-wrap video {
-      max-width: 100%;
-      max-height: 82vh;
-      border-radius: 12px;
-      background: #000;
-      transition: transform 0.3s ease;
-    }
-
-    .custom-vid-wrap.rotated video {
-      transform: rotate(90deg) scale(1.22);
-    }
-
-    /* Minimal Auto-Hiding Bottom Timeline Bar */
-    .vid-mini-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      max-width: 520px;
-      margin: 0 auto;
-      background: rgba(10, 10, 14, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 1;
-      transition: opacity 0.35s ease;
-      z-index: 6;
-    }
-
-    .vid-mini-bar.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .vid-seek {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .vid-seek::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--accent-color);
-      cursor: pointer;
-    }
-
-    .vid-mini-btn {
-      background: none;
       border: none;
-      color: #f5f5f7;
-      font-size: 0.85rem;
-      padding: 2px 4px;
+      background: #000;
+    }
+
+    /* Shield over Drive's top-right external popout button */
+    .popout-blocker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 64px;
+      height: 64px;
+      z-index: 4;
+      background: transparent;
+    }
+
+    .rotate-pill {
+      background: var(--card-color);
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .lb-hint {
@@ -1044,12 +1014,12 @@
   <!-- FULL SCREEN SINGLE-SLIDE SWIPE VIEWER (#gallery/folderId/index) -->
   <div class="lightbox-view" id="lightboxView">
     <div class="lb-top">
-      <button class="back-pill" onclick="stopAllVideos(); history.back()">← Grid</button>
+      <button class="back-pill" onclick="history.back()">← Grid</button>
       <span id="lbCounter">1 / 1</span>
-      <span style="width:50px;"></span>
+      <button class="rotate-pill" id="rotateTopBtn" style="visibility:hidden;" onclick="toggleCurrentVideoRotate()">↻ Rotate</button>
     </div>
     <div class="slider-track" id="sliderTrack" onscroll="updateSlideCounter()"></div>
-    <div class="lb-hint">Swipe left or right • Tap video to play/pause</div>
+    <div class="lb-hint">Swipe left or right to browse • Back returns to grid</div>
   </div>
 
   <!-- VIEW 3: FULL PAGE ADMIN LOGIN (#admin-login) -->
@@ -1284,6 +1254,7 @@
 
     const mediaCache = {};
     let currentGalleryItems = [];
+    let currentSlideIdx = 0;
 
     // Spawn Butterflies & Light Dust
     const ambient = document.getElementById("ambientLayer");
@@ -1457,7 +1428,6 @@
       const hash = location.hash.replace("#", "");
       const parts = hash.split("/");
 
-      stopAllVideos();
       document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
       document.getElementById("lightboxView").classList.remove("active");
 
@@ -1519,30 +1489,17 @@
 
     window.addEventListener("hashchange", handleHashRoute);
 
-    // Custom Clean Short-Video Swipe Viewer (Auto-Hiding Timeline + Rotate + Fullscreen)
-    let hideBarTimers = {};
-
     function openSwipeViewer(startIdx) {
       if (!currentGalleryItems.length) return;
+      currentSlideIdx = startIdx;
       const track = document.getElementById("sliderTrack");
       track.innerHTML = currentGalleryItems.map((item, idx) => {
         if (item.type === "video") {
-          const directStream = `https://drive.google.com/uc?export=download&id=${item.id}`;
           return `
             <div class="slide-item">
-              <div class="custom-vid-wrap" id="vidWrap_${idx}">
-                <video id="vidEl_${idx}" src="${directStream}" poster="${item.thumb}" playsinline preload="metadata"
-                  onclick="toggleShortVideo(${idx})"
-                  ontimeupdate="syncVideoTimeline(${idx})"
-                  onplay="scheduleHideBar(${idx})"
-                  onpause="showVidBar(${idx})"></video>
-                <div class="vid-mini-bar" id="vidBar_${idx}" onclick="event.stopPropagation()">
-                  <button class="vid-mini-btn" id="vidPlayIcon_${idx}" onclick="toggleShortVideo(${idx})" title="Play/Pause">▶</button>
-                  <input type="range" class="vid-seek" id="vidSeek_${idx}" min="0" max="100" value="0" step="0.1"
-                    oninput="seekShortVideo(${idx}, this.value)">
-                  <button class="vid-mini-btn" onclick="rotateShortVideo(${idx})" title="Rotate">↻</button>
-                  <button class="vid-mini-btn" onclick="fsShortVideo(${idx})" title="Fullscreen">⛶</button>
-                </div>
+              <div class="vid-stage" id="vidStage_${idx}">
+                <div class="popout-blocker"></div>
+                <iframe src="https://drive.google.com/file/d/${item.id}/preview?rm=minimal" allow="autoplay; fullscreen"></iframe>
               </div>
             </div>
           `;
@@ -1558,103 +1515,27 @@
       setTimeout(() => {
         track.scrollLeft = startIdx * window.innerWidth;
         document.getElementById("lbCounter").textContent = `${startIdx + 1} / ${currentGalleryItems.length}`;
-        autoPlaySlideIfVideo(startIdx);
+        syncRotateButtonVisibility(startIdx);
       }, 25);
     }
 
-    function autoPlaySlideIfVideo(idx) {
-      stopAllVideos();
-      const v = document.getElementById(`vidEl_${idx}`);
-      if (v) {
-        v.play().then(() => {
-          const icon = document.getElementById(`vidPlayIcon_${idx}`);
-          if (icon) icon.textContent = "❚❚";
-          scheduleHideBar(idx);
-        }).catch(() => {
-          showVidBar(idx);
-        });
-      }
+    function syncRotateButtonVisibility(idx) {
+      const btn = document.getElementById("rotateTopBtn");
+      const item = currentGalleryItems[idx];
+      btn.style.visibility = (item && item.type === "video") ? "visible" : "hidden";
     }
 
-    window.stopAllVideos = function () {
-      document.querySelectorAll("#sliderTrack video").forEach(v => {
-        v.pause();
-      });
-      document.querySelectorAll("[id^='vidPlayIcon_']").forEach(b => {
-        b.textContent = "▶";
-      });
+    window.toggleCurrentVideoRotate = function () {
+      const stage = document.getElementById(`vidStage_${currentSlideIdx}`);
+      if (stage) stage.classList.toggle("rotated");
     };
 
-    window.toggleShortVideo = function (idx) {
-      const v = document.getElementById(`vidEl_${idx}`);
-      const icon = document.getElementById(`vidPlayIcon_${idx}`);
-      if (!v) return;
-      if (v.paused) {
-        v.play();
-        if (icon) icon.textContent = "❚❚";
-        scheduleHideBar(idx);
-      } else {
-        v.pause();
-        if (icon) icon.textContent = "▶";
-        showVidBar(idx);
-      }
-    };
-
-    window.syncVideoTimeline = function (idx) {
-      const v = document.getElementById(`vidEl_${idx}`);
-      const seek = document.getElementById(`vidSeek_${idx}`);
-      if (v && seek && v.duration) {
-        seek.value = (v.currentTime / v.duration) * 100;
-      }
-    };
-
-    window.seekShortVideo = function (idx, pct) {
-      const v = document.getElementById(`vidEl_${idx}`);
-      if (v && v.duration) {
-        v.currentTime = (pct / 100) * v.duration;
-      }
-      scheduleHideBar(idx);
-    };
-
-    window.rotateShortVideo = function (idx) {
-      const wrap = document.getElementById(`vidWrap_${idx}`);
-      if (wrap) wrap.classList.toggle("rotated");
-      scheduleHideBar(idx);
-    };
-
-    window.fsShortVideo = function (idx) {
-      const v = document.getElementById(`vidEl_${idx}`);
-      if (!v) return;
-      if (v.requestFullscreen) v.requestFullscreen();
-      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-    };
-
-    window.showVidBar = function (idx) {
-      clearTimeout(hideBarTimers[idx]);
-      const bar = document.getElementById(`vidBar_${idx}`);
-      if (bar) bar.classList.remove("hidden");
-    };
-
-    window.scheduleHideBar = function (idx) {
-      showVidBar(idx);
-      hideBarTimers[idx] = setTimeout(() => {
-        const v = document.getElementById(`vidEl_${idx}`);
-        const bar = document.getElementById(`vidBar_${idx}`);
-        if (v && !v.paused && bar) {
-          bar.classList.add("hidden");
-        }
-      }, 2400);
-    };
-
-    let lastActiveSlide = -1;
     window.updateSlideCounter = function () {
       const track = document.getElementById("sliderTrack");
       const idx = Math.round(track.scrollLeft / window.innerWidth);
+      currentSlideIdx = idx;
       document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
-      if (idx !== lastActiveSlide) {
-        lastActiveSlide = idx;
-        autoPlaySlideIfVideo(idx);
-      }
+      syncRotateButtonVisibility(idx);
     };
 
     // Custom 2D Shade Pad + Hue Slider
