@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Studio Showcase & Academy</title>
-  <!-- Instant Theme Loader Before First Paint (Prevents Default Color Flash on Refresh) -->
+  <!-- Instant Theme Loader Before First Paint -->
   <script>
     (function() {
       try {
@@ -16,6 +16,8 @@
           if (cached.banner2) r.setProperty('--banner-color-2', cached.banner2);
           if (cached.bg) r.setProperty('--bg-color', cached.bg);
           if (cached.card) r.setProperty('--card-color', cached.card);
+          if (cached.textMain) r.setProperty('--text-main', cached.textMain);
+          if (cached.textMuted) r.setProperty('--text-muted', cached.textMuted);
         }
       } catch (e) {}
     })();
@@ -232,6 +234,7 @@
       font-size: clamp(1.75rem, 5vw, 2.9rem);
       line-height: 1.18;
       margin-bottom: 12px;
+      color: var(--text-main);
     }
 
     .hero h1 span { color: var(--accent-color); }
@@ -272,6 +275,7 @@
       font-family: 'Cinzel', serif;
       font-size: 1.48rem;
       margin-bottom: 4px;
+      color: var(--text-main);
     }
     .section-head h2 span { color: var(--accent-color); }
     .section-head p { color: var(--text-muted); font-size: 0.85rem; }
@@ -331,7 +335,7 @@
       align-items: center;
     }
 
-    .folder-body h3 { font-size: 0.98rem; }
+    .folder-body h3 { font-size: 0.98rem; color: var(--text-main); }
     .folder-body span {
       font-size: 0.78rem;
       color: var(--accent-color);
@@ -353,7 +357,7 @@
       font-weight: 700;
     }
 
-    .gear-card h3 { margin: 6px 0; font-size: 1.02rem; }
+    .gear-card h3 { margin: 6px 0; font-size: 1.02rem; color: var(--text-main); }
     .gear-card p { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
 
     .split-box {
@@ -374,6 +378,7 @@
       font-family: 'Cinzel', serif;
       margin-bottom: 8px;
       font-size: 1.18rem;
+      color: var(--text-main);
     }
 
     .info-panel p {
@@ -691,7 +696,6 @@
       touch-action: none;
     }
 
-    /* Grid lines inside crop box */
     .crop-box::before, .crop-box::after {
       content: "";
       position: absolute;
@@ -711,7 +715,6 @@
       bottom: 33.3%;
     }
 
-    /* 8 Freehand Resize Handles (Corners + Edges) */
     .c-handle {
       position: absolute;
       width: 22px;
@@ -847,13 +850,13 @@
 
     .swatches {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       align-items: center;
     }
 
     .swatch-dot {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
       border: 1.5px solid rgba(255,255,255,0.45);
       cursor: pointer;
@@ -1027,6 +1030,12 @@
           <button class="t-chip" data-target="card" onclick="selectColorTarget('card', this)">
             <span class="chip-dot" id="dot_card"></span>Cards
           </button>
+          <button class="t-chip" data-target="textMain" onclick="selectColorTarget('textMain', this)">
+            <span class="chip-dot" id="dot_textMain"></span>Text Main
+          </button>
+          <button class="t-chip" data-target="textMuted" onclick="selectColorTarget('textMuted', this)">
+            <span class="chip-dot" id="dot_textMuted"></span>Text Sub
+          </button>
         </div>
 
         <div class="shade-pad" id="shadePad">
@@ -1038,12 +1047,12 @@
         <div class="swatch-save-row">
           <div class="swatches">
             <span class="swatch-dot" style="background:#d4af37;" onclick="applyPresetHex('#d4af37')"></span>
+            <span class="swatch-dot" style="background:#ffffff;" onclick="applyPresetHex('#ffffff')"></span>
             <span class="swatch-dot" style="background:#e11d48;" onclick="applyPresetHex('#e11d48')"></span>
             <span class="swatch-dot" style="background:#00e5ff;" onclick="applyPresetHex('#00e5ff')"></span>
             <span class="swatch-dot" style="background:#a855f7;" onclick="applyPresetHex('#a855f7')"></span>
             <span class="swatch-dot" style="background:#10b981;" onclick="applyPresetHex('#10b981')"></span>
             <span class="swatch-dot" style="background:#09090c;" onclick="applyPresetHex('#09090c')"></span>
-            <span class="swatch-dot" style="background:#18141c;" onclick="applyPresetHex('#18141c')"></span>
           </div>
           <button class="btn-primary" style="padding:8px 16px; font-size:0.8rem;" onclick="saveToFirebase()">Save Theme</button>
         </div>
@@ -1152,7 +1161,9 @@
         banner1: "#241b0c",
         banner2: "#0f111a",
         bg: "#09090c",
-        card: "#14141b"
+        card: "#14141b",
+        textMain: "#f5f5f7",
+        textMuted: "#9ca3af"
       },
       info: {
         studioName: "APEX STUDIO",
@@ -1280,13 +1291,16 @@
     }
 
     function applyThemeVars() {
-      document.documentElement.style.setProperty("--accent-color", siteState.theme.accent);
-      document.documentElement.style.setProperty("--banner-color-1", siteState.theme.banner1);
-      document.documentElement.style.setProperty("--banner-color-2", siteState.theme.banner2);
-      document.documentElement.style.setProperty("--bg-color", siteState.theme.bg);
-      document.documentElement.style.setProperty("--card-color", siteState.theme.card);
+      const r = document.documentElement.style;
+      r.setProperty("--accent-color", siteState.theme.accent);
+      r.setProperty("--banner-color-1", siteState.theme.banner1);
+      r.setProperty("--banner-color-2", siteState.theme.banner2);
+      r.setProperty("--bg-color", siteState.theme.bg);
+      r.setProperty("--card-color", siteState.theme.card);
+      r.setProperty("--text-main", siteState.theme.textMain || "#f5f5f7");
+      r.setProperty("--text-muted", siteState.theme.textMuted || "#9ca3af");
 
-      ["accent", "banner1", "banner2", "bg", "card"].forEach(k => {
+      ["accent", "banner1", "banner2", "bg", "card", "textMain", "textMuted"].forEach(k => {
         const dot = document.getElementById("dot_" + k);
         if (dot) dot.style.background = siteState.theme[k];
       });
@@ -1298,23 +1312,25 @@
       return match ? match[0] : input.trim();
     }
 
-    // Fetch ONLY Drive Folder Items (Never shows cover thumbnail inside gallery)
     async function fetchFolderMedia(folderObj) {
       const fid = extractFolderId(folderObj.sourceLink);
-      if (!fid) return [];
-      if (mediaCache[fid]) return mediaCache[fid];
+      if (!fid) return { items: [], error: "No link added for this folder." };
+      if (mediaCache[fid]) return { items: mediaCache[fid], error: null };
 
       try {
         const res = await fetch(`${SCRIPT_URL}?folderId=${encodeURIComponent(fid)}`, { redirect: "follow" });
         const json = await res.json();
+        if (json.error) {
+          return { items: [], error: json.error };
+        }
         if (json.items && Array.isArray(json.items)) {
           mediaCache[fid] = json.items;
-          return json.items;
+          return { items: json.items, error: null };
         }
       } catch (err) {
-        console.error("Drive fetch error:", err);
+        return { items: [], error: err.message };
       }
-      return [];
+      return { items: [], error: null };
     }
 
     let tapCount = 0;
@@ -1400,17 +1416,18 @@
         statusEl.style.display = "block";
         gridEl.innerHTML = "";
 
-        currentGalleryItems = await fetchFolderMedia(folder);
+        const result = await fetchFolderMedia(folder);
+        currentGalleryItems = result.items;
 
         if (!currentGalleryItems.length) {
-          statusEl.innerHTML = "No photos or videos found yet.<br><span style='font-size:0.78rem;'>Make sure the folder link is saved and set to 'Anyone with the link'.</span>";
+          statusEl.innerHTML = `No photos or videos loaded yet.<br><span style='font-size:0.78rem;'>Ensure Drive folder access is 'Anyone with the link (Viewer)'.</span>`;
           return;
         }
 
         statusEl.style.display = "none";
         gridEl.innerHTML = currentGalleryItems.map((item, idx) => `
           <div class="grid-tile" onclick="location.hash='gallery/${folder.id}/${idx}'">
-            <img src="${item.thumb}" loading="lazy" alt="Gallery">
+            <img src="${item.thumb}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w800';" loading="lazy" alt="Gallery">
             ${item.type === "video" ? '<span class="video-badge">▶ Video</span>' : ''}
           </div>
         `).join("");
@@ -1432,7 +1449,7 @@
         <div class="slide-item">
           ${item.type === "video"
             ? `<iframe src="${item.src}" allow="autoplay; fullscreen"></iframe>`
-            : `<img src="${item.src}" alt="Full View">`}
+            : `<img src="${item.src}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w1600';" alt="Full View">`}
         </div>
       `).join("");
 
@@ -1552,19 +1569,21 @@
             ${siteState.folders.length > 1 ? `<button onclick="removeFolder(${i})" style="background:none; border:none; color:#f87171; font-size:0.78rem; cursor:pointer;">Remove</button>` : ""}
           </div>
           <label>Collection Name</label>
-          <input type="text" class="text-input" value="${f.name}" oninput="siteState.folders[${i}].name = this.value">
+          <input type="text" id="folderNameIn_${i}" class="text-input" value="${f.name}" oninput="siteState.folders[${i}].name = this.value">
           <label>Cover Photo (Freehand Crop)</label>
           <div class="cover-preview-row">
             <img src="${f.cover}" id="prevCover_${i}" class="cover-mini" alt="Cover">
             <input type="file" accept="image/*" style="font-size:0.78rem; color:#d4d4d8;" onchange="openFreehandCropper(event, ${i})">
           </div>
           <label>Cloud Album Link</label>
-          <input type="url" class="text-input" placeholder="Paste folder link" value="${f.sourceLink || ""}" oninput="siteState.folders[${i}].sourceLink = this.value">
+          <input type="url" id="folderLinkIn_${i}" class="text-input" placeholder="Paste folder link" value="${f.sourceLink || ""}"
+            oninput="siteState.folders[${i}].sourceLink = this.value.trim()"
+            onchange="siteState.folders[${i}].sourceLink = this.value.trim()">
         </div>
       `).join("");
     }
 
-    // FREEHAND CROPPER ENGINE (Corners + Sides + Drag Box)
+    // FREEHAND CROPPER ENGINE
     let cropTargetIdx = null;
     let cropRect = { x: 20, y: 20, w: 180, h: 120 };
     let cropAction = null;
@@ -1631,12 +1650,8 @@
         x = Math.max(0, Math.min(x + dx, maxW - w));
         y = Math.max(0, Math.min(y + dy, maxH - h));
       } else {
-        if (cropAction.includes("e")) {
-          w = Math.max(minSize, Math.min(w + dx, maxW - x));
-        }
-        if (cropAction.includes("s")) {
-          h = Math.max(minSize, Math.min(h + dy, maxH - y));
-        }
+        if (cropAction.includes("e")) w = Math.max(minSize, Math.min(w + dx, maxW - x));
+        if (cropAction.includes("s")) h = Math.max(minSize, Math.min(h + dy, maxH - y));
         if (cropAction.includes("w")) {
           const newX = Math.max(0, Math.min(x + dx, x + w - minSize));
           w = w + (x - newX);
@@ -1671,7 +1686,7 @@
       const sh = Math.round(cropRect.h * scaleY);
 
       const canvas = document.createElement("canvas");
-      const outW = Math.min(720, sw);
+      const outW = Math.min(480, sw);
       const outH = Math.round(outW * (sh / sw));
       canvas.width = outW;
       canvas.height = outH;
@@ -1679,7 +1694,7 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, outW, outH);
 
-      const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.65);
       siteState.folders[cropTargetIdx].cover = croppedDataUrl;
       const prevEl = document.getElementById(`prevCover_${cropTargetIdx}`);
       if (prevEl) prevEl.src = croppedDataUrl;
@@ -1703,7 +1718,19 @@
     };
 
     window.saveToFirebase = async function () {
-      if (!auth.currentUser) return;
+      if (!auth.currentUser) {
+        alert("Please unlock Admin Panel first.");
+        return;
+      }
+
+      // Sync latest DOM values directly before saving so pasted links never get missed
+      siteState.folders.forEach((f, i) => {
+        const nameEl = document.getElementById(`folderNameIn_${i}`);
+        const linkEl = document.getElementById(`folderLinkIn_${i}`);
+        if (nameEl) f.name = nameEl.value.trim() || f.name;
+        if (linkEl) f.sourceLink = linkEl.value.trim();
+      });
+
       siteState.info = {
         studioName: document.getElementById("inStudioName").value || "APEX STUDIO",
         callNumber: document.getElementById("inCallNumber").value || "+91 00000 00000",
@@ -1714,14 +1741,13 @@
         gear3: document.getElementById("inGear3").value
       };
 
-      // Clear media cache so updated Drive links reload immediately
       Object.keys(mediaCache).forEach(k => delete mediaCache[k]);
       localStorage.setItem("studio_cached_theme", JSON.stringify(siteState.theme));
 
       try {
         await setDoc(configDocRef, siteState);
         renderPublicSite();
-        alert("Saved!");
+        alert("Saved! Link & theme updated.");
       } catch (err) {
         alert("Save error: " + err.message);
       }
