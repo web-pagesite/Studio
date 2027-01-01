@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Studio Showcase & Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #09090c;
+      --card-color: #14141b;
+      --accent-color: #d4af37;
+      --banner-color-1: #241b0c;
+      --banner-color-2: #0f111a;
+      --text-main: #f5f5f7;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Ambient Background Animation: Colorless Butterflies + Lens Rings + Light Dust */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bokeh-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+      animation: driftRing 16s infinite ease-in-out alternate;
+    }
+
+    .ring-1 { width: 230px; height: 230px; top: 10%; right: -45px; }
+    .ring-2 { width: 160px; height: 160px; bottom: 20%; left: -35px; animation-delay: -5s; }
+    .ring-3 { width: 95px; height: 95px; top: 52%; right: 16%; animation-duration: 11s; }
+
+    @keyframes driftRing {
+      0% { transform: translate(0, 0) scale(0.95); opacity: 0.35; }
+      100% { transform: translate(-25px, -35px) scale(1.14); opacity: 0.75; }
+    }
+
+    .light-dust {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      opacity: 0.35;
+      box-shadow: 0 0 10px var(--accent-color);
+      animation: riseParticle linear infinite;
+    }
+
+    .butterfly-wrap {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: riseParticle linear infinite;
+    }
+
+    .butterfly-svg {
+      width: 20px;
+      height: 20px;
+      fill: rgba(255, 255, 255, 0.14);
+      stroke: rgba(255, 255, 255, 0.26);
+      stroke-width: 0.8;
+      animation: flapWings 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes riseParticle {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.52; }
+      50% { transform: translateY(-52vh) translateX(18px); }
+      85% { opacity: 0.42; }
+      100% { transform: translateY(-110vh) translateX(-14px); opacity: 0; }
+    }
+
+    @keyframes flapWings {
+      0% { transform: scaleX(1); }
+      100% { transform: scaleX(0.4); }
+    }
+
+    /* Clean Header: Only Brand Name + Right Corner Call Icon */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 5%;
+      background: rgba(9, 9, 12, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand {
+      font-family: 'Cinzel', serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand span { color: var(--accent-color); }
+
+    .call-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-color);
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      transition: 0.25s;
+    }
+
+    .call-icon-btn:active { transform: scale(0.92); }
+
+    /* Full Page Hash Views */
+    .page-view {
+      display: none;
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+    }
+
+    .page-view.active { display: block; }
+
+    /* Upgraded Cinematic Hero Banner */
+    .hero {
+      position: relative;
+      margin: 16px 4% 10px;
+      padding: 46px 22px 42px;
+      border-radius: 22px;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--banner-color-1) 0%, var(--banner-color-2) 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      border: 1px dashed var(--accent-color);
+      opacity: 0.22;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: spinSlow 28s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--accent-color), transparent 65%);
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    @keyframes spinSlow {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .badge {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+      margin-bottom: 14px;
+      background: rgba(0,0,0,0.25);
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.75rem, 5vw, 2.9rem);
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span { color: var(--accent-color); }
+
+    .hero p {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto 22px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .btn-primary {
+      position: relative;
+      z-index: 1;
+      background: var(--accent-color);
+      color: #09090c;
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-block;
+      border: none;
+      cursor: pointer;
+    }
+
+    section {
+      padding: 36px 5%;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    .section-head { margin-bottom: 20px; }
+    .section-head h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.48rem;
+      margin-bottom: 4px;
+    }
+    .section-head h2 span { color: var(--accent-color); }
+    .section-head p { color: var(--text-muted); font-size: 0.85rem; }
+
+    /* Collection Folder Cards */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 16px;
+    }
+
+    .folder-card {
+      background: var(--card-color);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: transform 0.28s, border-color 0.28s;
+    }
+
+    .folder-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-color);
+    }
+
+    .folder-thumb {
+      position: relative;
+      height: 210px;
+      overflow: hidden;
+      background: #1c1c24;
+    }
+
+    .folder-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .folder-card:hover .folder-thumb img { transform: scale(1.05); }
+
+    .folder-count {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(9, 9, 12, 0.78);
+      backdrop-filter: blur(6px);
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .folder-body {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .folder-body h3 { font-size: 0.98rem; }
+    .folder-body span {
+      font-size: 0.78rem;
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    /* Gear & Info Cards */
+    .gear-card {
+      background: var(--card-color);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .gear-tag {
+      font-size: 0.7rem;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .gear-card h3 { margin: 6px 0; font-size: 1.02rem; }
+    .gear-card p { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
+
+    .split-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .info-panel {
+      background: var(--card-color);
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-left: 4px solid var(--accent-color);
+    }
+
+    .info-panel h3 {
+      font-family: 'Cinzel', serif;
+      margin-bottom: 8px;
+      font-size: 1.18rem;
+    }
+
+    .info-panel p {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .list-item {
+      font-size: 0.84rem;
+      margin-bottom: 7px;
+      color: var(--text-main);
+    }
+
+    .list-item::before {
+      content: "✦ ";
+      color: var(--accent-color);
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px 5%;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* SUBPAGE TOP BAR */
+    .subpage-bar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      background: rgba(9, 9, 12, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .back-pill {
+      background: var(--card-color);
+      color: var(--text-main);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* GALLERY GRID */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 16px 4%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 720px) {
+      .photo-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+
+    .grid-tile {
+      position: relative;
+      aspect-ratio: 4/5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-color);
+      cursor: pointer;
+    }
+
+    .grid-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.8);
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .loader-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* FULL SCREEN SMOOTH SWIPE VIEWER */
+    .lightbox-view {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #050507;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lightbox-view.active { display: flex; }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      color: #fff;
+      font-size: 0.88rem;
+    }
+
+    .slider-track {
+      flex: 1;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .slider-track::-webkit-scrollbar { display: none; }
+
+    .slide-item {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100%;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .slide-item img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .slide-item iframe {
+      width: 94vw;
+      max-width: 720px;
+      height: 62vh;
+      border: none;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .lb-hint {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* FULL PAGE ADMIN LOGIN (#admin-login) */
+    .login-wrapper {
+      max-width: 400px;
+      margin: 70px auto;
+      padding: 26px;
+      background: var(--card-color);
+      border: 1px solid var(--accent-color);
+      border-radius: 18px;
+    }
+
+    /* FULL PAGE ADMIN DASHBOARD (#admin) */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 5%;
+      overflow-x: auto;
+      background: rgba(9, 9, 12, 0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .atab {
+      background: var(--card-color);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .atab.active {
+      background: var(--accent-color);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    .admin-form-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 5% 80px;
+    }
+
+    .field-card {
+      background: var(--card-color);
+      padding: 15px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .field-card label {
+      display: block;
+      font-size: 0.8rem;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      background: #0a0a0e;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .cover-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .cover-mini {
+      width: 78px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--accent-color);
+      background: #000;
+    }
+
+    /* Live Floating Color Customizer Dock (Full Website Visible Behind) */
+    .live-custom-dock {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      left: 12px;
+      max-width: 460px;
+      margin-left: auto;
+      background: rgba(14, 14, 20, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--accent-color);
+      border-radius: 16px;
+      padding: 12px;
+      z-index: 85;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+    }
+
+    .dock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-picker {
+      background: rgba(255,255,255,0.05);
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mini-picker span { font-size: 0.7rem; color: #e4e4e7; }
+
+    input[type="color"] {
+      width: 26px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Animations -->
+  <div class="ambient-layer" id="ambientLayer">
+    <div class="bokeh-ring ring-1"></div>
+    <div class="bokeh-ring ring-2"></div>
+    <div class="bokeh-ring ring-3"></div>
+  </div>
+
+  <!-- VIEW 1: PUBLIC HOME PAGE (#) -->
+  <div class="page-view active" id="viewHome">
+    <header>
+      <div class="brand" id="brandTrigger" onclick="handleSecretTap()">APEX <span>STUDIO</span></div>
+      <a href="tel:+910000000000" id="headerCallBtn" class="call-icon-btn" title="Call Studio">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+        </svg>
+      </a>
+    </header>
+
+    <div id="homeContentCloneTarget">
+      <div class="hero">
+        <div class="badge" id="dispTagline">Cinema • Weddings • Academy</div>
+        <h1 id="dispHeroHeading">Framing Emotions in <span>Timeless Light</span></h1>
+        <p id="dispHeroSub">Curated wedding stories, high-fashion portraits, and cinematic reels crafted with flagship full-frame optics.</p>
+        <button class="btn-primary" onclick="document.getElementById('portfolioSec').scrollIntoView({behavior:'smooth'})">Explore Collections</button>
+      </div>
+
+      <section id="portfolioSec">
+        <div class="section-head">
+          <h2>Curated <span>Collections</span></h2>
+          <p>Tap any collection to open the full interactive gallery</p>
+        </div>
+        <div class="grid-cards" id="publicFolderGrid"></div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Camera & <span>Lighting Arsenal</span></h2>
+          <p>Flagship cinema bodies, prime lenses, and studio strobe setups</p>
+        </div>
+        <div class="grid-cards">
+          <div class="gear-card">
+            <div class="gear-tag">Cinema & Flagship Bodies</div>
+            <h3 id="dispGear1">Sony Alpha A7S III & A7 IV</h3>
+            <p id="dispGear1Sub">4K 120fps 10-bit recording with dual-base ISO for crisp low-light wedding receptions.</p>
+          </div>
+          <div class="gear-card">
+            <div class="gear-tag">Prime Optics</div>
+            <h3 id="dispGear2">85mm f/1.4 GM & 35mm f/1.4</h3>
+            <p id="dispGear2Sub">Creamy background bokeh and razor-sharp portraits for candid moments.</p>
+          </div>
+          <div class="gear-card">
+            <div class="gear-tag">Studio Lighting & Drone</div>
+            <h3 id="dispGear3">Godox AD600 Pro + DJI Mavic 3</h3>
+            <p id="dispGear3Sub">High-speed sync outdoor strobes, softbox modifiers, and 4K aerial shots.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="split-box">
+          <div class="info-panel">
+            <h3>About Studio</h3>
+            <p id="dispAbout">Luxury wedding, editorial portrait, and commercial cinema production house.</p>
+            <div class="list-item" id="dispAddress">Studio Location: Add in Admin</div>
+            <div class="list-item" id="dispPhone">Direct Desk: +91 00000 00000</div>
+          </div>
+          <div class="info-panel">
+            <h3>Original Photography Academy</h3>
+            <p id="dispAcademy">Practical masterclasses on studio strobe lighting, manual camera control, and cinematic color grading.</p>
+            <div class="list-item">Live Studio & Outdoor Lighting Workshops</div>
+            <div class="list-item">Portfolio Building & Certification</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span id="dispFooter">© 2027 Studio Showcase & Academy</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- VIEW 2: FULL PAGE COLLECTION GALLERY GRID (#gallery/folderId) -->
+  <div class="page-view" id="viewGallery">
+    <div class="subpage-bar">
+      <button class="back-pill" onclick="history.back()">← Back</button>
+      <strong id="galleryPageTitle" style="font-family:'Cinzel',serif; color:var(--accent-color);">Collection</strong>
+      <span style="width:52px;"></span>
+    </div>
+    <div id="galleryStatus" class="loader-box" style="display:none;">Loading gallery...</div>
+    <div class="photo-grid" id="galleryGridContainer"></div>
+  </div>
+
+  <!-- FULL SCREEN SWIPE VIEWER (#gallery/folderId/index) -->
+  <div class="lightbox-view" id="lightboxView">
+    <div class="lb-top">
+      <button class="back-pill" onclick="history.back()">← Grid</button>
+      <span id="lbCounter">1 / 1</span>
+      <span style="width:50px;"></span>
+    </div>
+    <div class="slider-track" id="sliderTrack" onscroll="updateSlideCounter()"></div>
+    <div class="lb-hint">Swipe left or right to browse • Back returns to grid</div>
+  </div>
+
+  <!-- VIEW 3: FULL PAGE ADMIN LOGIN (#admin-login) -->
+  <div class="page-view" id="viewLogin">
+    <div class="subpage-bar">
+      <span style="font-family:'Cinzel',serif; color:var(--accent-color); font-weight:700;">Studio Control</span>
+      <button class="back-pill" onclick="location.hash = ''">Exit ✕</button>
+    </div>
+    <div class="login-wrapper">
+      <h3 style="font-family:'Cinzel',serif; color:var(--accent-color); margin-bottom:14px;">Admin Verification</h3>
+      <form onsubmit="event.preventDefault(); loginAdmin();" autocomplete="off">
+        <label style="font-size:0.8rem; color:#d4d4d8; display:block; margin-bottom:6px;">Admin ID</label>
+        <input type="text" id="adminUserIn" class="text-input" placeholder="Enter Admin ID" autocomplete="new-password" required>
+        <label style="font-size:0.8rem; color:#d4d4d8; display:block; margin-bottom:6px;">Password</label>
+        <input type="password" id="adminPassIn" class="text-input" placeholder="••••••••" autocomplete="new-password" required>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:6px;">Unlock Dashboard</button>
+      </form>
+      <p id="loginErr" style="color:#f87171; font-size:0.8rem; margin-top:10px; display:none;"></p>
+    </div>
+  </div>
+
+  <!-- VIEW 4: FULL PAGE ADMIN DASHBOARD (#admin) -->
+  <div class="page-view" id="viewAdmin">
+    <!-- Exit Button Safely Placed on Top-Right Corner -->
+    <div class="subpage-bar">
+      <strong style="font-family:'Cinzel',serif; color:var(--accent-color);">Admin Dashboard</strong>
+      <button class="back-pill" onclick="logoutAndExit()">Exit Admin ✕</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="atab active" id="tabBtnTheme" onclick="switchAdminPane('paneTheme', this)">🎨 Live Theme</button>
+      <button class="atab" id="tabBtnFolders" onclick="switchAdminPane('paneFolders', this)">📁 Folders & Covers</button>
+      <button class="atab" id="tabBtnInfo" onclick="switchAdminPane('paneInfo', this)">📷 Gear & Studio</button>
+    </div>
+
+    <!-- PANE 1: FULL WEBSITE LIVE PREVIEW + INSTANT COLOR PICKER -->
+    <div class="admin-pane active" id="paneTheme">
+      <div id="liveFullSitePreview" style="padding-bottom: 145px;"></div>
+
+      <!-- Compact Dock: Changing any color updates full website immediately without Set button -->
+      <div class="live-custom-dock">
+        <div class="dock-grid">
+          <div class="mini-picker">
+            <span>Accent</span>
+            <input type="color" id="pickAccent" value="#d4af37" oninput="instantColor('--accent-color', this.value)">
+          </div>
+          <div class="mini-picker">
+            <span>Banner 1</span>
+            <input type="color" id="pickBanner1" value="#241b0c" oninput="instantColor('--banner-color-1', this.value)">
+          </div>
+          <div class="mini-picker">
+            <span>Banner 2</span>
+            <input type="color" id="pickBanner2" value="#0f111a" oninput="instantColor('--banner-color-2', this.value)">
+          </div>
+          <div class="mini-picker">
+            <span>Page BG</span>
+            <input type="color" id="pickBg" value="#09090c" oninput="instantColor('--bg-color', this.value)">
+          </div>
+          <div class="mini-picker">
+            <span>Cards</span>
+            <input type="color" id="pickCard" value="#14141b" oninput="instantColor('--card-color', this.value)">
+          </div>
+          <button class="btn-primary" style="padding:7px; font-size:0.78rem;" onclick="saveToFirebase()">Save Theme</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 2: EDIT FOLDER NAME, COVER PHOTO & LINK -->
+    <div class="admin-pane" id="paneFolders">
+      <div class="admin-form-wrap">
+        <div id="adminFoldersEditorList"></div>
+        <button class="back-pill" style="width:100%; margin-bottom:12px; border-style:dashed;" onclick="addNewFolderSlot()">+ Add New Collection Folder</button>
+        <button class="btn-primary" style="width:100%;" onclick="saveToFirebase()">Save All Collections</button>
+      </div>
+    </div>
+
+    <!-- PANE 3: STUDIO INFO, CALL NUMBER & CAMERA GEAR -->
+    <div class="admin-pane" id="paneInfo">
+      <div class="admin-form-wrap">
+        <div class="field-card">
+          <label>Studio Name</label>
+          <input type="text" id="inStudioName" class="text-input">
+          <label>Call Icon Number</label>
+          <input type="tel" id="inCallNumber" class="text-input" placeholder="+91 00000 00000">
+          <label>Studio Address</label>
+          <input type="text" id="inAddress" class="text-input">
+        </div>
+        <div class="field-card">
+          <label>Camera Bodies</label>
+          <input type="text" id="inGear1" class="text-input">
+          <label>Prime & Zoom Lenses</label>
+          <input type="text" id="inGear2" class="text-input">
+          <label>Lighting & Drone Setup</label>
+          <input type="text" id="inGear3" class="text-input">
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="saveToFirebase()">Save Studio Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      setPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBL9_5TJkdExRENIWMauGlVCsbkgrovJAs",
+      authDomain: "studio-bd43a.firebaseapp.com",
+      projectId: "studio-bd43a",
+      storageBucket: "studio-bd43a.firebasestorage.app",
+      messagingSenderId: "49519575190",
+      appId: "1:49519575190:web:21f9c366cf28e473c982b7"
+    };
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzz-UxvVjl52K_PY2m8sWfN96eK9HehtxrDOMi8UzwKWq50RJ2ALgAWy3qPrH83bZo/exec";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const configDocRef = doc(db, "studio_config", "main");
+
+    // Always force fresh login on page reload
+    setPersistence(auth, browserSessionPersistence).then(() => signOut(auth));
+
+    // Default Initial State
+    let siteState = {
+      theme: {
+        accent: "#d4af37",
+        banner1: "#241b0c",
+        banner2: "#0f111a",
+        bg: "#09090c",
+        card: "#14141b"
+      },
+      info: {
+        studioName: "APEX STUDIO",
+        callNumber: "+91 00000 00000",
+        address: "Add Studio Location in Admin",
+        gear1: "Sony Alpha A7S III & A7 IV",
+        gear2: "85mm f/1.4 GM & 35mm f/1.4",
+        gear3: "Godox AD600 Pro + DJI Mavic 3"
+      },
+      folders: [
+        {
+          id: "wedding",
+          name: "Royal Weddings",
+          tag: "Photos & Reels",
+          cover: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
+          sourceLink: ""
+        },
+        {
+          id: "prewedding",
+          name: "Pre-Wedding Stories",
+          tag: "Cinematic Series",
+          cover: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80",
+          sourceLink: ""
+        },
+        {
+          id: "portrait",
+          name: "Studio Portraits",
+          tag: "Studio Lighting",
+          cover: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+          sourceLink: ""
+        },
+        {
+          id: "events",
+          name: "Events & Celebrations",
+          tag: "Candid Moments",
+          cover: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
+          sourceLink: ""
+        }
+      ]
+    };
+
+    const mediaCache = {};
+    let currentGalleryItems = [];
+
+    // Spawn Butterflies & Light Dust
+    const ambient = document.getElementById("ambientLayer");
+    const bSvg = `<svg class="butterfly-svg" viewBox="0 0 24 24"><path d="M12 11C9.5 6 4 4 2.5 7.5C1.2 10.5 5.5 13 8.5 13.5C6 14.5 4 17.5 6.5 19.5C8.5 21 11 17.5 12 15C13 17.5 15.5 21 17.5 19.5C20 17.5 18 14.5 15.5 13.5C18.5 13 22.8 10.5 21.5 7.5C20 4 14.5 6 12 11Z"/></svg>`;
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement("div");
+      b.className = "butterfly-wrap";
+      b.innerHTML = bSvg;
+      b.style.left = (6 + Math.random() * 88) + "%";
+      const dur = 13 + Math.random() * 9;
+      b.style.animationDuration = dur + "s";
+      b.style.animationDelay = (-Math.random() * dur) + "s";
+      ambient.appendChild(b);
+
+      const d = document.createElement("div");
+      d.className = "light-dust";
+      d.style.left = Math.random() * 100 + "%";
+      d.style.bottom = "-10px";
+      d.style.animationDuration = (10 + Math.random() * 10) + "s";
+      d.style.animationDelay = (-Math.random() * 10) + "s";
+      ambient.appendChild(d);
+    }
+
+    // Load Cloud Settings on Start
+    async function loadCloudConfig() {
+      try {
+        const snap = await getDoc(configDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.theme) siteState.theme = { ...siteState.theme, ...data.theme };
+          if (data.info) siteState.info = { ...siteState.info, ...data.info };
+          if (Array.isArray(data.folders) && data.folders.length) siteState.folders = data.folders;
+        }
+      } catch (e) {
+        console.warn("Using default preview state:", e);
+      }
+      renderPublicSite();
+      handleHashRoute();
+    }
+
+    // Render Public Website
+    function renderPublicSite() {
+      instantColor("--accent-color", siteState.theme.accent);
+      instantColor("--banner-color-1", siteState.theme.banner1);
+      instantColor("--banner-color-2", siteState.theme.banner2);
+      instantColor("--bg-color", siteState.theme.bg);
+      instantColor("--card-color", siteState.theme.card);
+
+      const parts = siteState.info.studioName.trim().split(" ");
+      const first = parts.shift() || "STUDIO";
+      document.getElementById("brandTrigger").innerHTML = `${first} <span>${parts.join(" ")}</span>`;
+      document.getElementById("headerCallBtn").href = `tel:${siteState.info.callNumber.replace(/\s+/g, "")}`;
+      document.getElementById("dispAddress").textContent = `Studio Location: ${siteState.info.address}`;
+      document.getElementById("dispPhone").textContent = `Direct Desk: ${siteState.info.callNumber}`;
+      document.getElementById("dispGear1").textContent = siteState.info.gear1;
+      document.getElementById("dispGear2").textContent = siteState.info.gear2;
+      document.getElementById("dispGear3").textContent = siteState.info.gear3;
+
+      const grid = document.getElementById("publicFolderGrid");
+      grid.innerHTML = siteState.folders.map(f => `
+        <div class="folder-card" onclick="location.hash='gallery/${f.id}'">
+          <div class="folder-thumb">
+            <img src="${f.cover}" alt="${f.name}">
+            <span class="folder-count">${f.tag || "Collection"}</span>
+          </div>
+          <div class="folder-body">
+            <h3>${f.name}</h3>
+            <span>Open Gallery →</span>
+          </div>
+        </div>
+      `).join("");
+
+      // Sync full website clone for Live Theme Preview
+      document.getElementById("liveFullSitePreview").innerHTML = document.getElementById("homeContentCloneTarget").innerHTML;
+    }
+
+    // Extract Folder ID from URL or raw ID
+    function extractFolderId(input) {
+      if (!input) return "";
+      const match = input.match(/[-\w]{25,}/);
+      return match ? match[0] : input.trim();
+    }
+
+    // Fetch Photos & Videos Silently via Apps Script
+    async function fetchFolderMedia(folderObj) {
+      const fid = extractFolderId(folderObj.sourceLink);
+      if (!fid) {
+        return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
+      }
+      if (mediaCache[fid]) return mediaCache[fid];
+
+      const res = await fetch(`${SCRIPT_URL}?folderId=${encodeURIComponent(fid)}`);
+      const json = await res.json();
+      if (json.items && json.items.length > 0) {
+        mediaCache[fid] = json.items;
+        return json.items;
+      }
+      return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
+    }
+
+    // Secret 6-Tap Handler
+    let tapCount = 0;
+    let tapTimer = null;
+    window.handleSecretTap = function () {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 6) {
+        tapCount = 0;
+        document.getElementById("adminUserIn").value = "";
+        document.getElementById("adminPassIn").value = "";
+        document.getElementById("loginErr").style.display = "none";
+        location.hash = "admin-login";
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+      }
+    };
+
+    // Admin Login (Auto-appends @gmail.com if only username is entered)
+    window.loginAdmin = async function () {
+      const rawUser = document.getElementById("adminUserIn").value.trim();
+      const pass = document.getElementById("adminPassIn").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.style.display = "none";
+
+      const email = rawUser.includes("@") ? rawUser : `${rawUser}@gmail.com`;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        document.getElementById("adminUserIn").value = "";
+        document.getElementById("adminPassIn").value = "";
+        populateAdminDashboard();
+        location.hash = "admin/theme";
+      } catch (err) {
+        errEl.textContent = "Invalid ID or Password.";
+        errEl.style.display = "block";
+      }
+    };
+
+    window.logoutAndExit = async function () {
+      await signOut(auth);
+      location.hash = "";
+    };
+
+    // Hash Router
+    async function handleHashRoute() {
+      const hash = location.hash.replace("#", "");
+      const parts = hash.split("/");
+
+      document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("lightboxView").classList.remove("active");
+
+      if (parts[0] === "admin-login") {
+        document.getElementById("viewLogin").classList.add("active");
+        window.scrollTo(0, 0);
+      } else if (parts[0] === "admin") {
+        if (!auth.currentUser) {
+          location.hash = "admin-login";
+          return;
+        }
+        document.getElementById("viewAdmin").classList.add("active");
+        const sub = parts[1] || "theme";
+        if (sub === "folders") activatePane("paneFolders", "tabBtnFolders");
+        else if (sub === "info") activatePane("paneInfo", "tabBtnInfo");
+        else activatePane("paneTheme", "tabBtnTheme");
+      } else if (parts[0] === "gallery" && parts[1]) {
+        const folder = siteState.folders.find(f => f.id === parts[1]);
+        if (!folder) {
+          location.hash = "";
+          return;
+        }
+        document.getElementById("viewGallery").classList.add("active");
+        document.getElementById("galleryPageTitle").textContent = folder.name;
+
+        const statusEl = document.getElementById("galleryStatus");
+        const gridEl = document.getElementById("galleryGridContainer");
+        statusEl.style.display = "block";
+        gridEl.innerHTML = "";
+
+        currentGalleryItems = await fetchFolderMedia(folder);
+        statusEl.style.display = "none";
+
+        gridEl.innerHTML = currentGalleryItems.map((item, idx) => `
+          <div class="grid-tile" onclick="location.hash='gallery/${folder.id}/${idx}'">
+            <img src="${item.thumb}" loading="lazy" alt="Gallery">
+            ${item.type === "video" ? '<span class="video-badge">▶ Video</span>' : ''}
+          </div>
+        `).join("");
+
+        if (parts[2] !== undefined) {
+          openSwipeViewer(parseInt(parts[2], 10) || 0);
+        }
+      } else {
+        document.getElementById("viewHome").classList.add("active");
+      }
+    }
+
+    window.addEventListener("hashchange", handleHashRoute);
+
+    // Swipe Gallery Viewer
+    function openSwipeViewer(startIdx) {
+      const track = document.getElementById("sliderTrack");
+      track.innerHTML = currentGalleryItems.map(item => `
+        <div class="slide-item">
+          ${item.type === "video"
+            ? `<iframe src="${item.src}" allow="autoplay; fullscreen"></iframe>`
+            : `<img src="${item.src}" alt="Full View">`}
+        </div>
+      `).join("");
+
+      document.getElementById("lightboxView").classList.add("active");
+      setTimeout(() => {
+        track.scrollLeft = startIdx * window.innerWidth;
+        document.getElementById("lbCounter").textContent = `${startIdx + 1} / ${currentGalleryItems.length}`;
+      }, 25);
+    }
+
+    window.updateSlideCounter = function () {
+      const track = document.getElementById("sliderTrack");
+      const idx = Math.round(track.scrollLeft / window.innerWidth);
+      document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
+    };
+
+    // Admin Dashboard Helpers
+    function activatePane(paneId, btnId) {
+      document.querySelectorAll(".atab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById(btnId).classList.add("active");
+      document.getElementById(paneId).classList.add("active");
+    }
+
+    window.switchAdminPane = function (paneId) {
+      if (paneId === "paneFolders") location.hash = "admin/folders";
+      else if (paneId === "paneInfo") location.hash = "admin/info";
+      else location.hash = "admin/theme";
+    };
+
+    window.instantColor = function (cssVar, val) {
+      document.documentElement.style.setProperty(cssVar, val);
+    };
+
+    function populateAdminDashboard() {
+      document.getElementById("pickAccent").value = siteState.theme.accent;
+      document.getElementById("pickBanner1").value = siteState.theme.banner1;
+      document.getElementById("pickBanner2").value = siteState.theme.banner2;
+      document.getElementById("pickBg").value = siteState.theme.bg;
+      document.getElementById("pickCard").value = siteState.theme.card;
+
+      document.getElementById("inStudioName").value = siteState.info.studioName;
+      document.getElementById("inCallNumber").value = siteState.info.callNumber;
+      document.getElementById("inAddress").value = siteState.info.address;
+      document.getElementById("inGear1").value = siteState.info.gear1;
+      document.getElementById("inGear2").value = siteState.info.gear2;
+      document.getElementById("inGear3").value = siteState.info.gear3;
+
+      renderAdminFolderEditors();
+    }
+
+    function renderAdminFolderEditors() {
+      const box = document.getElementById("adminFoldersEditorList");
+      box.innerHTML = siteState.folders.map((f, i) => `
+        <div class="field-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="color:var(--accent-color); font-size:0.86rem;">Collection #${i + 1}</strong>
+            ${siteState.folders.length > 1 ? `<button onclick="removeFolder(${i})" style="background:none; border:none; color:#f87171; font-size:0.78rem; cursor:pointer;">Remove</button>` : ""}
+          </div>
+          <label>Collection Name</label>
+          <input type="text" class="text-input" value="${f.name}" oninput="siteState.folders[${i}].name = this.value">
+          <label>Cover Photo (Select from Phone Gallery)</label>
+          <div class="cover-preview-row">
+            <img src="${f.cover}" id="prevCover_${i}" class="cover-mini" alt="Cover">
+            <input type="file" accept="image/*" style="font-size:0.78rem; color:#d4d4d8;" onchange="handleCoverUpload(event, ${i})">
+          </div>
+          <label>Cloud Album Link</label>
+          <input type="url" class="text-input" placeholder="Paste folder link" value="${f.sourceLink || ""}" oninput="siteState.folders[${i}].sourceLink = this.value">
+        </div>
+      `).join("");
+    }
+
+    // Compress cover image on client canvas to stay well within Firestore document size
+    window.handleCoverUpload = function (e, idx) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxW = 640;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.72);
+          siteState.folders[idx].cover = compressed;
+          document.getElementById(`prevCover_${idx}`).src = compressed;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addNewFolderSlot = function () {
+      siteState.folders.push({
+        id: "col_" + Date.now(),
+        name: "New Collection",
+        tag: "Gallery",
+        cover: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
+        sourceLink: ""
+      });
+      renderAdminFolderEditors();
+    };
+
+    window.removeFolder = function (idx) {
+      siteState.folders.splice(idx, 1);
+      renderAdminFolderEditors();
+    };
+
+    window.saveToFirebase = async function () {
+      if (!auth.currentUser) return;
+      siteState.theme = {
+        accent: document.getElementById("pickAccent").value,
+        banner1: document.getElementById("pickBanner1").value,
+        banner2: document.getElementById("pickBanner2").value,
+        bg: document.getElementById("pickBg").value,
+        card: document.getElementById("pickCard").value
+      };
+      siteState.info = {
+        studioName: document.getElementById("inStudioName").value || "APEX STUDIO",
+        callNumber: document.getElementById("inCallNumber").value || "+91 00000 00000",
+        address: document.getElementById("inAddress").value || "Studio Location",
+        gear1: document.getElementById("inGear1").value,
+        gear2: document.getElementById("inGear2").value,
+        gear3: document.getElementById("inGear3").value
+      };
+
+      try {
+        await setDoc(configDocRef, siteState);
+        renderPublicSite();
+        alert("Saved securely!");
+      } catch (err) {
+        alert("Save error: " + err.message);
+      }
+    };
+
+    loadCloudConfig();
+  </script>
+</body>
+</html>
