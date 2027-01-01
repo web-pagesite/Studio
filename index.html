@@ -494,7 +494,7 @@
       line-height: 1.6;
     }
 
-    /* FULL SCREEN SWIPE VIEWER */
+    /* FULL SCREEN SINGLE-SLIDE SWIPE VIEWER */
     .lightbox-view {
       position: fixed;
       inset: 0;
@@ -521,7 +521,9 @@
       display: flex;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
 
@@ -532,6 +534,7 @@
       width: 100vw;
       height: 100%;
       scroll-snap-align: center;
+      scroll-snap-stop: always;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1723,7 +1726,6 @@
         return;
       }
 
-      // Sync latest DOM values directly before saving so pasted links never get missed
       siteState.folders.forEach((f, i) => {
         const nameEl = document.getElementById(`folderNameIn_${i}`);
         const linkEl = document.getElementById(`folderLinkIn_${i}`);
