@@ -511,9 +511,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 5%;
+      padding: 12px 5%;
       color: #fff;
       font-size: 0.88rem;
+      z-index: 5;
     }
 
     .slider-track {
@@ -530,6 +531,7 @@
     .slider-track::-webkit-scrollbar { display: none; }
 
     .slide-item {
+      position: relative;
       flex: 0 0 100vw;
       width: 100vw;
       height: 100%;
@@ -538,29 +540,100 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      overflow: hidden;
     }
 
     .slide-item img {
       max-width: 100%;
-      max-height: 82vh;
+      max-height: 84vh;
       border-radius: 10px;
       object-fit: contain;
     }
 
-    .slide-item iframe {
-      width: 94vw;
-      max-width: 720px;
-      height: 62vh;
-      border: none;
+    /* Clean Custom Short-Video Player (No Drive Popups or Big Icons) */
+    .custom-vid-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-vid-wrap video {
+      max-width: 100%;
+      max-height: 82vh;
       border-radius: 12px;
       background: #000;
+      transition: transform 0.3s ease;
+    }
+
+    .custom-vid-wrap.rotated video {
+      transform: rotate(90deg) scale(1.22);
+    }
+
+    /* Minimal Auto-Hiding Bottom Timeline Bar */
+    .vid-mini-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+      z-index: 6;
+    }
+
+    .vid-mini-bar.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vid-seek {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .vid-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .vid-mini-btn {
+      background: none;
+      border: none;
+      color: #f5f5f7;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .lb-hint {
       text-align: center;
-      padding: 12px;
-      font-size: 0.78rem;
+      padding: 10px;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
@@ -968,15 +1041,15 @@
     <div class="photo-grid" id="galleryGridContainer"></div>
   </div>
 
-  <!-- FULL SCREEN SWIPE VIEWER (#gallery/folderId/index) -->
+  <!-- FULL SCREEN SINGLE-SLIDE SWIPE VIEWER (#gallery/folderId/index) -->
   <div class="lightbox-view" id="lightboxView">
     <div class="lb-top">
-      <button class="back-pill" onclick="history.back()">← Grid</button>
+      <button class="back-pill" onclick="stopAllVideos(); history.back()">← Grid</button>
       <span id="lbCounter">1 / 1</span>
       <span style="width:50px;"></span>
     </div>
     <div class="slider-track" id="sliderTrack" onscroll="updateSlideCounter()"></div>
-    <div class="lb-hint">Swipe left or right to browse • Back returns to grid</div>
+    <div class="lb-hint">Swipe left or right • Tap video to play/pause</div>
   </div>
 
   <!-- VIEW 3: FULL PAGE ADMIN LOGIN (#admin-login) -->
@@ -1384,6 +1457,7 @@
       const hash = location.hash.replace("#", "");
       const parts = hash.split("/");
 
+      stopAllVideos();
       document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
       document.getElementById("lightboxView").classList.remove("active");
 
@@ -1445,28 +1519,142 @@
 
     window.addEventListener("hashchange", handleHashRoute);
 
+    // Custom Clean Short-Video Swipe Viewer (Auto-Hiding Timeline + Rotate + Fullscreen)
+    let hideBarTimers = {};
+
     function openSwipeViewer(startIdx) {
       if (!currentGalleryItems.length) return;
       const track = document.getElementById("sliderTrack");
-      track.innerHTML = currentGalleryItems.map(item => `
-        <div class="slide-item">
-          ${item.type === "video"
-            ? `<iframe src="${item.src}" allow="autoplay; fullscreen"></iframe>`
-            : `<img src="${item.src}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w1600';" alt="Full View">`}
-        </div>
-      `).join("");
+      track.innerHTML = currentGalleryItems.map((item, idx) => {
+        if (item.type === "video") {
+          const directStream = `https://drive.google.com/uc?export=download&id=${item.id}`;
+          return `
+            <div class="slide-item">
+              <div class="custom-vid-wrap" id="vidWrap_${idx}">
+                <video id="vidEl_${idx}" src="${directStream}" poster="${item.thumb}" playsinline preload="metadata"
+                  onclick="toggleShortVideo(${idx})"
+                  ontimeupdate="syncVideoTimeline(${idx})"
+                  onplay="scheduleHideBar(${idx})"
+                  onpause="showVidBar(${idx})"></video>
+                <div class="vid-mini-bar" id="vidBar_${idx}" onclick="event.stopPropagation()">
+                  <button class="vid-mini-btn" id="vidPlayIcon_${idx}" onclick="toggleShortVideo(${idx})" title="Play/Pause">▶</button>
+                  <input type="range" class="vid-seek" id="vidSeek_${idx}" min="0" max="100" value="0" step="0.1"
+                    oninput="seekShortVideo(${idx}, this.value)">
+                  <button class="vid-mini-btn" onclick="rotateShortVideo(${idx})" title="Rotate">↻</button>
+                  <button class="vid-mini-btn" onclick="fsShortVideo(${idx})" title="Fullscreen">⛶</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="slide-item">
+            <img src="${item.src}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${item.id}=w1600';" alt="Full View">
+          </div>
+        `;
+      }).join("");
 
       document.getElementById("lightboxView").classList.add("active");
       setTimeout(() => {
         track.scrollLeft = startIdx * window.innerWidth;
         document.getElementById("lbCounter").textContent = `${startIdx + 1} / ${currentGalleryItems.length}`;
+        autoPlaySlideIfVideo(startIdx);
       }, 25);
     }
 
+    function autoPlaySlideIfVideo(idx) {
+      stopAllVideos();
+      const v = document.getElementById(`vidEl_${idx}`);
+      if (v) {
+        v.play().then(() => {
+          const icon = document.getElementById(`vidPlayIcon_${idx}`);
+          if (icon) icon.textContent = "❚❚";
+          scheduleHideBar(idx);
+        }).catch(() => {
+          showVidBar(idx);
+        });
+      }
+    }
+
+    window.stopAllVideos = function () {
+      document.querySelectorAll("#sliderTrack video").forEach(v => {
+        v.pause();
+      });
+      document.querySelectorAll("[id^='vidPlayIcon_']").forEach(b => {
+        b.textContent = "▶";
+      });
+    };
+
+    window.toggleShortVideo = function (idx) {
+      const v = document.getElementById(`vidEl_${idx}`);
+      const icon = document.getElementById(`vidPlayIcon_${idx}`);
+      if (!v) return;
+      if (v.paused) {
+        v.play();
+        if (icon) icon.textContent = "❚❚";
+        scheduleHideBar(idx);
+      } else {
+        v.pause();
+        if (icon) icon.textContent = "▶";
+        showVidBar(idx);
+      }
+    };
+
+    window.syncVideoTimeline = function (idx) {
+      const v = document.getElementById(`vidEl_${idx}`);
+      const seek = document.getElementById(`vidSeek_${idx}`);
+      if (v && seek && v.duration) {
+        seek.value = (v.currentTime / v.duration) * 100;
+      }
+    };
+
+    window.seekShortVideo = function (idx, pct) {
+      const v = document.getElementById(`vidEl_${idx}`);
+      if (v && v.duration) {
+        v.currentTime = (pct / 100) * v.duration;
+      }
+      scheduleHideBar(idx);
+    };
+
+    window.rotateShortVideo = function (idx) {
+      const wrap = document.getElementById(`vidWrap_${idx}`);
+      if (wrap) wrap.classList.toggle("rotated");
+      scheduleHideBar(idx);
+    };
+
+    window.fsShortVideo = function (idx) {
+      const v = document.getElementById(`vidEl_${idx}`);
+      if (!v) return;
+      if (v.requestFullscreen) v.requestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    };
+
+    window.showVidBar = function (idx) {
+      clearTimeout(hideBarTimers[idx]);
+      const bar = document.getElementById(`vidBar_${idx}`);
+      if (bar) bar.classList.remove("hidden");
+    };
+
+    window.scheduleHideBar = function (idx) {
+      showVidBar(idx);
+      hideBarTimers[idx] = setTimeout(() => {
+        const v = document.getElementById(`vidEl_${idx}`);
+        const bar = document.getElementById(`vidBar_${idx}`);
+        if (v && !v.paused && bar) {
+          bar.classList.add("hidden");
+        }
+      }, 2400);
+    };
+
+    let lastActiveSlide = -1;
     window.updateSlideCounter = function () {
       const track = document.getElementById("sliderTrack");
       const idx = Math.round(track.scrollLeft / window.innerWidth);
       document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
+      if (idx !== lastActiveSlide) {
+        lastActiveSlide = idx;
+        autoPlaySlideIfVideo(idx);
+      }
     };
 
     // Custom 2D Shade Pad + Hue Slider
