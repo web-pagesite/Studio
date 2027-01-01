@@ -550,8 +550,8 @@
       object-fit: contain;
     }
 
-    /* Clean Video Player Frame (Blocks Top-Right Drive Popout Icon + Supports Clean Rotation) */
-        .vid-stage {
+    /* Clean Clipped Video Player Frame */
+    .vid-stage {
       position: relative;
       width: 94vw;
       max-width: 720px;
@@ -571,25 +571,14 @@
       transform: rotate(90deg);
     }
 
-        .vid-stage iframe {
+    .vid-stage iframe {
       position: absolute;
       top: -54px;
       left: 0;
       width: 100%;
-      height: calc(100% + 68px);
+      height: calc(100% + 112px);
       border: none;
       background: #000;
-        }
-
-    /* Shield over Drive's top-right external popout button */
-    .popout-blocker {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 64px;
-      height: 64px;
-      z-index: 4;
-      background: transparent;
     }
 
     .rotate-pill {
@@ -1017,7 +1006,7 @@
   <!-- FULL SCREEN SINGLE-SLIDE SWIPE VIEWER (#gallery/folderId/index) -->
   <div class="lightbox-view" id="lightboxView">
     <div class="lb-top">
-      <button class="back-pill" onclick="history.back()">← Grid</button>
+      <button class="back-pill" onclick="closeLightboxViewer(); history.back();">← Grid</button>
       <span id="lbCounter">1 / 1</span>
       <button class="rotate-pill" id="rotateTopBtn" style="visibility:hidden;" onclick="toggleCurrentVideoRotate()">↻ Rotate</button>
     </div>
@@ -1427,12 +1416,18 @@
       location.hash = "";
     };
 
+    // Stops any playing video iframe immediately by clearing slider HTML
+    window.closeLightboxViewer = function () {
+      document.getElementById("sliderTrack").innerHTML = "";
+      document.getElementById("lightboxView").classList.remove("active");
+    };
+
     async function handleHashRoute() {
       const hash = location.hash.replace("#", "");
       const parts = hash.split("/");
 
+      closeLightboxViewer();
       document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
-      document.getElementById("lightboxView").classList.remove("active");
 
       if (parts[0] === "admin-login") {
         if (auth.currentUser) {
@@ -1501,7 +1496,6 @@
           return `
             <div class="slide-item">
               <div class="vid-stage" id="vidStage_${idx}">
-                <div class="popout-blocker"></div>
                 <iframe src="https://drive.google.com/file/d/${item.id}/preview?rm=minimal" allow="autoplay; fullscreen"></iframe>
               </div>
             </div>
@@ -1536,7 +1530,18 @@
     window.updateSlideCounter = function () {
       const track = document.getElementById("sliderTrack");
       const idx = Math.round(track.scrollLeft / window.innerWidth);
-      currentSlideIdx = idx;
+      if (idx !== currentSlideIdx) {
+        // Reload previous iframe if user swipes away from a playing video so its audio stops
+        const prevItem = currentGalleryItems[currentSlideIdx];
+        if (prevItem && prevItem.type === "video") {
+          const prevStage = document.getElementById(`vidStage_${currentSlideIdx}`);
+          if (prevStage) {
+            const ifr = prevStage.querySelector("iframe");
+            if (ifr) ifr.src = ifr.src;
+          }
+        }
+        currentSlideIdx = idx;
+      }
       document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
       syncRotateButtonVisibility(idx);
     };
