@@ -4,6 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Studio Showcase & Academy</title>
+  <!-- Instant Theme Loader Before First Paint (Prevents Default Color Flash on Refresh) -->
+  <script>
+    (function() {
+      try {
+        var cached = JSON.parse(localStorage.getItem('studio_cached_theme'));
+        if (cached) {
+          var r = document.documentElement.style;
+          if (cached.accent) r.setProperty('--accent-color', cached.accent);
+          if (cached.banner1) r.setProperty('--banner-color-1', cached.banner1);
+          if (cached.banner2) r.setProperty('--banner-color-2', cached.banner2);
+          if (cached.bg) r.setProperty('--bg-color', cached.bg);
+          if (cached.card) r.setProperty('--card-color', cached.card);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -282,7 +298,8 @@
 
     .folder-thumb {
       position: relative;
-      height: 210px;
+      width: 100%;
+      aspect-ratio: 16 / 10;
       overflow: hidden;
       background: #1c1c24;
     }
@@ -291,6 +308,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .folder-count {
@@ -468,6 +486,7 @@
       padding: 60px 20px;
       color: var(--text-muted);
       font-size: 0.9rem;
+      line-height: 1.6;
     }
 
     /* FULL SCREEN SWIPE VIEWER */
@@ -618,13 +637,99 @@
     }
 
     .cover-mini {
-      width: 78px;
-      height: 54px;
+      width: 96px;
+      height: 60px;
       border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--accent-color);
       background: #000;
     }
+
+    /* FULL-SCREEN FREEHAND CROPPER MODAL */
+    .crop-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #07070a;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .crop-modal.active { display: flex; }
+
+    .crop-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .crop-img-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 72vh;
+      user-select: none;
+    }
+
+    .crop-img-wrap img {
+      display: block;
+      max-width: 92vw;
+      max-height: 70vh;
+      pointer-events: none;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid var(--accent-color);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62);
+      cursor: move;
+      touch-action: none;
+    }
+
+    /* Grid lines inside crop box */
+    .crop-box::before, .crop-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .crop-box::before {
+      border-left: 1px dashed rgba(255,255,255,0.35);
+      border-right: 1px dashed rgba(255,255,255,0.35);
+      left: 33.3%;
+      right: 33.3%;
+    }
+    .crop-box::after {
+      border-top: 1px dashed rgba(255,255,255,0.35);
+      border-bottom: 1px dashed rgba(255,255,255,0.35);
+      top: 33.3%;
+      bottom: 33.3%;
+    }
+
+    /* 8 Freehand Resize Handles (Corners + Edges) */
+    .c-handle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: var(--accent-color);
+      border: 2px solid #000;
+      border-radius: 50%;
+      z-index: 3;
+      touch-action: none;
+    }
+    .h-nw { top: -11px; left: -11px; cursor: nwse-resize; }
+    .h-ne { top: -11px; right: -11px; cursor: nesw-resize; }
+    .h-sw { bottom: -11px; left: -11px; cursor: nesw-resize; }
+    .h-se { bottom: -11px; right: -11px; cursor: nwse-resize; }
+    .h-n  { top: -11px; left: 50%; transform: translateX(-50%); cursor: ns-resize; border-radius: 6px; width: 28px; height: 14px; }
+    .h-s  { bottom: -11px; left: 50%; transform: translateX(-50%); cursor: ns-resize; border-radius: 6px; width: 28px; height: 14px; }
+    .h-w  { left: -11px; top: 50%; transform: translateY(-50%); cursor: ew-resize; border-radius: 6px; width: 14px; height: 28px; }
+    .h-e  { right: -11px; top: 50%; transform: translateY(-50%); cursor: ew-resize; border-radius: 6px; width: 14px; height: 28px; }
 
     /* CUSTOM 2D SHADE BOX + HUE SLIDER STUDIO */
     .studio-color-dock {
@@ -769,14 +874,12 @@
     <header>
       <div class="brand" id="brandTrigger" onclick="handleSecretTap()">APEX <span>STUDIO</span></div>
       <div class="header-actions">
-        <!-- Location Map Icon Button -->
         <a href="https://maps.google.com" target="_blank" rel="noopener" id="headerMapBtn" class="call-icon-btn" title="Studio Location">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
         </a>
-        <!-- Call Icon Button -->
         <a href="tel:+910000000000" id="headerCallBtn" class="call-icon-btn" title="Call Studio">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
@@ -982,6 +1085,31 @@
     </div>
   </div>
 
+  <!-- FREEHAND IMAGE CROPPER MODAL -->
+  <div class="crop-modal" id="cropModal">
+    <div class="subpage-bar">
+      <button class="back-pill" onclick="closeCropper()">Cancel</button>
+      <strong style="font-family:'Cinzel',serif; color:var(--accent-color); font-size:0.92rem;">Freehand Crop</strong>
+      <button class="btn-primary" style="padding:7px 14px; font-size:0.8rem;" onclick="applyFreehandCrop()">Crop & Set</button>
+    </div>
+    <div class="crop-stage">
+      <div class="crop-img-wrap" id="cropImgWrap">
+        <img id="cropSourceImg" src="" alt="Crop">
+        <div class="crop-box" id="cropBox">
+          <div class="c-handle h-nw" data-dir="nw"></div>
+          <div class="c-handle h-ne" data-dir="ne"></div>
+          <div class="c-handle h-sw" data-dir="sw"></div>
+          <div class="c-handle h-se" data-dir="se"></div>
+          <div class="c-handle h-n" data-dir="n"></div>
+          <div class="c-handle h-s" data-dir="s"></div>
+          <div class="c-handle h-w" data-dir="w"></div>
+          <div class="c-handle h-e" data-dir="e"></div>
+        </div>
+      </div>
+    </div>
+    <div class="lb-hint">Drag corners or edges to adjust crop area freely</div>
+  </div>
+
   <!-- Firebase Modular SDK + App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1097,12 +1225,15 @@
         const snap = await getDoc(configDocRef);
         if (snap.exists()) {
           const data = snap.data();
-          if (data.theme) siteState.theme = { ...siteState.theme, ...data.theme };
+          if (data.theme) {
+            siteState.theme = { ...siteState.theme, ...data.theme };
+            localStorage.setItem("studio_cached_theme", JSON.stringify(siteState.theme));
+          }
           if (data.info) siteState.info = { ...siteState.info, ...data.info };
           if (Array.isArray(data.folders) && data.folders.length) siteState.folders = data.folders;
         }
       } catch (e) {
-        console.warn("Using default state:", e);
+        console.warn("Using cached/default state:", e);
       }
       renderPublicSite();
     }
@@ -1167,18 +1298,23 @@
       return match ? match[0] : input.trim();
     }
 
+    // Fetch ONLY Drive Folder Items (Never shows cover thumbnail inside gallery)
     async function fetchFolderMedia(folderObj) {
       const fid = extractFolderId(folderObj.sourceLink);
-      if (!fid) return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
+      if (!fid) return [];
       if (mediaCache[fid]) return mediaCache[fid];
 
-      const res = await fetch(`${SCRIPT_URL}?folderId=${encodeURIComponent(fid)}`);
-      const json = await res.json();
-      if (json.items && json.items.length > 0) {
-        mediaCache[fid] = json.items;
-        return json.items;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?folderId=${encodeURIComponent(fid)}`, { redirect: "follow" });
+        const json = await res.json();
+        if (json.items && Array.isArray(json.items)) {
+          mediaCache[fid] = json.items;
+          return json.items;
+        }
+      } catch (err) {
+        console.error("Drive fetch error:", err);
       }
-      return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
+      return [];
     }
 
     let tapCount = 0;
@@ -1260,12 +1396,18 @@
 
         const statusEl = document.getElementById("galleryStatus");
         const gridEl = document.getElementById("galleryGridContainer");
+        statusEl.textContent = "Loading gallery...";
         statusEl.style.display = "block";
         gridEl.innerHTML = "";
 
         currentGalleryItems = await fetchFolderMedia(folder);
-        statusEl.style.display = "none";
 
+        if (!currentGalleryItems.length) {
+          statusEl.innerHTML = "No photos or videos found yet.<br><span style='font-size:0.78rem;'>Make sure the folder link is saved and set to 'Anyone with the link'.</span>";
+          return;
+        }
+
+        statusEl.style.display = "none";
         gridEl.innerHTML = currentGalleryItems.map((item, idx) => `
           <div class="grid-tile" onclick="location.hash='gallery/${folder.id}/${idx}'">
             <img src="${item.thumb}" loading="lazy" alt="Gallery">
@@ -1284,6 +1426,7 @@
     window.addEventListener("hashchange", handleHashRoute);
 
     function openSwipeViewer(startIdx) {
+      if (!currentGalleryItems.length) return;
       const track = document.getElementById("sliderTrack");
       track.innerHTML = currentGalleryItems.map(item => `
         <div class="slide-item">
@@ -1306,6 +1449,7 @@
       document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
     };
 
+    // Custom 2D Shade Pad + Hue Slider
     let activeColorTarget = "accent";
     let currentHue = 45;
     let currentSat = 0.8;
@@ -1409,10 +1553,10 @@
           </div>
           <label>Collection Name</label>
           <input type="text" class="text-input" value="${f.name}" oninput="siteState.folders[${i}].name = this.value">
-          <label>Cover Photo (Select from Phone Gallery)</label>
+          <label>Cover Photo (Freehand Crop)</label>
           <div class="cover-preview-row">
             <img src="${f.cover}" id="prevCover_${i}" class="cover-mini" alt="Cover">
-            <input type="file" accept="image/*" style="font-size:0.78rem; color:#d4d4d8;" onchange="handleCoverUpload(event, ${i})">
+            <input type="file" accept="image/*" style="font-size:0.78rem; color:#d4d4d8;" onchange="openFreehandCropper(event, ${i})">
           </div>
           <label>Cloud Album Link</label>
           <input type="url" class="text-input" placeholder="Paste folder link" value="${f.sourceLink || ""}" oninput="siteState.folders[${i}].sourceLink = this.value">
@@ -1420,27 +1564,126 @@
       `).join("");
     }
 
-    window.handleCoverUpload = function (e, idx) {
+    // FREEHAND CROPPER ENGINE (Corners + Sides + Drag Box)
+    let cropTargetIdx = null;
+    let cropRect = { x: 20, y: 20, w: 180, h: 120 };
+    let cropAction = null;
+    let startPtr = { x: 0, y: 0 };
+    let startRect = { x: 0, y: 0, w: 0, h: 0 };
+
+    const cropModal = document.getElementById("cropModal");
+    const cropImg = document.getElementById("cropSourceImg");
+    const cropBox = document.getElementById("cropBox");
+
+    window.openFreehandCropper = function (e, idx) {
       const file = e.target.files[0];
       if (!file) return;
+      cropTargetIdx = idx;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const maxW = 640;
-          const scale = maxW / img.width;
-          canvas.width = maxW;
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.72);
-          siteState.folders[idx].cover = compressed;
-          document.getElementById(`prevCover_${idx}`).src = compressed;
+        cropImg.onload = function () {
+          cropModal.classList.add("active");
+          requestAnimationFrame(() => {
+            const iw = cropImg.clientWidth;
+            const ih = cropImg.clientHeight;
+            cropRect = {
+              x: Math.round(iw * 0.1),
+              y: Math.round(ih * 0.1),
+              w: Math.round(iw * 0.8),
+              h: Math.round(ih * 0.8)
+            };
+            syncCropBoxUI();
+          });
         };
-        img.src = ev.target.result;
+        cropImg.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = "";
+    };
+
+    function syncCropBoxUI() {
+      cropBox.style.left = cropRect.x + "px";
+      cropBox.style.top = cropRect.y + "px";
+      cropBox.style.width = cropRect.w + "px";
+      cropBox.style.height = cropRect.h + "px";
+    }
+
+    cropBox.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const handle = e.target.dataset.dir;
+      cropAction = handle || "move";
+      startPtr = { x: e.clientX, y: e.clientY };
+      startRect = { ...cropRect };
+      cropBox.setPointerCapture(e.pointerId);
+    });
+
+    cropBox.addEventListener("pointermove", (e) => {
+      if (!cropAction) return;
+      const dx = e.clientX - startPtr.x;
+      const dy = e.clientY - startPtr.y;
+      const maxW = cropImg.clientWidth;
+      const maxH = cropImg.clientHeight;
+      const minSize = 40;
+
+      let { x, y, w, h } = startRect;
+
+      if (cropAction === "move") {
+        x = Math.max(0, Math.min(x + dx, maxW - w));
+        y = Math.max(0, Math.min(y + dy, maxH - h));
+      } else {
+        if (cropAction.includes("e")) {
+          w = Math.max(minSize, Math.min(w + dx, maxW - x));
+        }
+        if (cropAction.includes("s")) {
+          h = Math.max(minSize, Math.min(h + dy, maxH - y));
+        }
+        if (cropAction.includes("w")) {
+          const newX = Math.max(0, Math.min(x + dx, x + w - minSize));
+          w = w + (x - newX);
+          x = newX;
+        }
+        if (cropAction.includes("n")) {
+          const newY = Math.max(0, Math.min(y + dy, y + h - minSize));
+          h = h + (y - newY);
+          y = newY;
+        }
+      }
+
+      cropRect = { x, y, w, h };
+      syncCropBoxUI();
+    });
+
+    cropBox.addEventListener("pointerup", () => { cropAction = null; });
+
+    window.closeCropper = function () {
+      cropModal.classList.remove("active");
+      cropTargetIdx = null;
+    };
+
+    window.applyFreehandCrop = function () {
+      if (cropTargetIdx === null) return;
+      const scaleX = cropImg.naturalWidth / cropImg.clientWidth;
+      const scaleY = cropImg.naturalHeight / cropImg.clientHeight;
+
+      const sx = Math.round(cropRect.x * scaleX);
+      const sy = Math.round(cropRect.y * scaleY);
+      const sw = Math.round(cropRect.w * scaleX);
+      const sh = Math.round(cropRect.h * scaleY);
+
+      const canvas = document.createElement("canvas");
+      const outW = Math.min(720, sw);
+      const outH = Math.round(outW * (sh / sw));
+      canvas.width = outW;
+      canvas.height = outH;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      siteState.folders[cropTargetIdx].cover = croppedDataUrl;
+      const prevEl = document.getElementById(`prevCover_${cropTargetIdx}`);
+      if (prevEl) prevEl.src = croppedDataUrl;
+      closeCropper();
     };
 
     window.addNewFolderSlot = function () {
@@ -1470,6 +1713,10 @@
         gear2: document.getElementById("inGear2").value,
         gear3: document.getElementById("inGear3").value
       };
+
+      // Clear media cache so updated Drive links reload immediately
+      Object.keys(mediaCache).forEach(k => delete mediaCache[k]);
+      localStorage.setItem("studio_cached_theme", JSON.stringify(siteState.theme));
 
       try {
         await setDoc(configDocRef, siteState);
