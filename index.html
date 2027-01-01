@@ -28,10 +28,9 @@
       background-color: var(--bg-color);
       color: var(--text-main);
       overflow-x: hidden;
-      transition: background-color 0.25s ease;
     }
 
-    /* Ambient Background Animation: Colorless Butterflies + Lens Rings + Light Dust */
+    /* Ambient Background Animation */
     .ambient-layer {
       position: fixed;
       inset: 0;
@@ -97,7 +96,7 @@
       100% { transform: scaleX(0.4); }
     }
 
-    /* Clean Header: Only Brand Name + Right Corner Call Icon */
+    /* Clean Header */
     header {
       position: sticky;
       top: 0;
@@ -123,6 +122,12 @@
 
     .brand span { color: var(--accent-color); }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .call-icon-btn {
       width: 38px;
       height: 38px;
@@ -135,10 +140,7 @@
       justify-content: center;
       text-decoration: none;
       box-shadow: 0 0 15px rgba(0,0,0,0.4);
-      transition: 0.25s;
     }
-
-    .call-icon-btn:active { transform: scale(0.92); }
 
     /* Full Page Hash Views */
     .page-view {
@@ -150,7 +152,7 @@
 
     .page-view.active { display: block; }
 
-    /* Upgraded Cinematic Hero Banner */
+    /* Hero Banner */
     .hero {
       position: relative;
       margin: 16px 4% 10px;
@@ -258,7 +260,6 @@
     .section-head h2 span { color: var(--accent-color); }
     .section-head p { color: var(--text-muted); font-size: 0.85rem; }
 
-    /* Collection Folder Cards */
     .grid-cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
@@ -290,17 +291,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.45s ease;
     }
-
-    .folder-card:hover .folder-thumb img { transform: scale(1.05); }
 
     .folder-count {
       position: absolute;
       top: 12px;
       right: 12px;
       background: rgba(9, 9, 12, 0.78);
-      backdrop-filter: blur(6px);
       color: var(--accent-color);
       border: 1px solid var(--accent-color);
       padding: 4px 10px;
@@ -323,7 +320,6 @@
       font-weight: 600;
     }
 
-    /* Gear & Info Cards */
     .gear-card {
       background: var(--card-color);
       padding: 18px;
@@ -396,19 +392,31 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 5%;
+      padding: 12px 4%;
       background: rgba(9, 9, 12, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 8px;
     }
 
     .back-pill {
       background: var(--card-color);
       color: var(--text-main);
       border: 1px solid rgba(255,255,255,0.16);
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .lock-pill {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -462,7 +470,7 @@
       font-size: 0.9rem;
     }
 
-    /* FULL SCREEN SMOOTH SWIPE VIEWER */
+    /* FULL SCREEN SWIPE VIEWER */
     .lightbox-view {
       position: fixed;
       inset: 0;
@@ -529,7 +537,7 @@
       color: var(--text-muted);
     }
 
-    /* FULL PAGE ADMIN LOGIN (#admin-login) */
+    /* ADMIN LOGIN */
     .login-wrapper {
       max-width: 400px;
       margin: 70px auto;
@@ -539,13 +547,13 @@
       border-radius: 18px;
     }
 
-    /* FULL PAGE ADMIN DASHBOARD (#admin) */
+    /* ADMIN DASHBOARD */
     .admin-tabs {
       display: flex;
       gap: 8px;
-      padding: 14px 5%;
+      padding: 12px 4%;
       overflow-x: auto;
-      background: rgba(9, 9, 12, 0.7);
+      background: rgba(9, 9, 12, 0.75);
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
 
@@ -553,9 +561,9 @@
       background: var(--card-color);
       color: var(--text-muted);
       border: 1px solid rgba(255,255,255,0.1);
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -572,7 +580,7 @@
     .admin-form-wrap {
       max-width: 760px;
       margin: 0 auto;
-      padding: 20px 5% 80px;
+      padding: 18px 5% 80px;
     }
 
     .field-card {
@@ -618,46 +626,131 @@
       background: #000;
     }
 
-    /* Live Floating Color Customizer Dock (Full Website Visible Behind) */
-    .live-custom-dock {
+    /* CUSTOM 2D SHADE BOX + HUE SLIDER STUDIO */
+    .studio-color-dock {
       position: fixed;
-      bottom: 12px;
-      right: 12px;
-      left: 12px;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
       max-width: 460px;
-      margin-left: auto;
-      background: rgba(14, 14, 20, 0.86);
-      backdrop-filter: blur(14px);
+      margin: 0 auto;
+      background: rgba(13, 13, 19, 0.88);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--accent-color);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px;
       z-index: 85;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.85);
     }
 
-    .dock-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .target-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+      scrollbar-width: none;
+    }
+
+    .target-chips::-webkit-scrollbar { display: none; }
+
+    .t-chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e4e4e7;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .t-chip.active {
+      border-color: var(--accent-color);
+      background: rgba(255,255,255,0.14);
+      font-weight: 700;
+    }
+
+    .chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .shade-pad {
+      position: relative;
+      width: 100%;
+      height: 108px;
+      border-radius: 12px;
+      background-color: hsl(45, 100%, 50%);
+      background-image:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, transparent);
+      cursor: crosshair;
+      touch-action: none;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .shade-cursor {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 6px rgba(0,0,0,0.9);
+      transform: translate(-50%, -50%);
+      top: 25%;
+      left: 75%;
+      pointer-events: none;
+    }
+
+    .hue-bar {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(to right,
+        #ff0000 0%, #ffff00 17%, #00ff00 33%,
+        #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+      outline: none;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .hue-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #000;
+      box-shadow: 0 0 6px rgba(0,0,0,0.8);
+    }
+
+    .swatch-save-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
-    .mini-picker {
-      background: rgba(255,255,255,0.05);
-      padding: 6px 8px;
-      border-radius: 8px;
+    .swatches {
       display: flex;
+      gap: 7px;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px;
     }
 
-    .mini-picker span { font-size: 0.7rem; color: #e4e4e7; }
-
-    input[type="color"] {
-      width: 26px;
-      height: 24px;
-      border: none;
-      background: transparent;
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.45);
       cursor: pointer;
     }
   </style>
@@ -675,11 +768,21 @@
   <div class="page-view active" id="viewHome">
     <header>
       <div class="brand" id="brandTrigger" onclick="handleSecretTap()">APEX <span>STUDIO</span></div>
-      <a href="tel:+910000000000" id="headerCallBtn" class="call-icon-btn" title="Call Studio">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-        </svg>
-      </a>
+      <div class="header-actions">
+        <!-- Location Map Icon Button -->
+        <a href="https://maps.google.com" target="_blank" rel="noopener" id="headerMapBtn" class="call-icon-btn" title="Studio Location">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </a>
+        <!-- Call Icon Button -->
+        <a href="tel:+910000000000" id="headerCallBtn" class="call-icon-btn" title="Call Studio">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+          </svg>
+        </a>
+      </div>
     </header>
 
     <div id="homeContentCloneTarget">
@@ -771,15 +874,15 @@
   <div class="page-view" id="viewLogin">
     <div class="subpage-bar">
       <span style="font-family:'Cinzel',serif; color:var(--accent-color); font-weight:700;">Studio Control</span>
-      <button class="back-pill" onclick="location.hash = ''">Exit ✕</button>
+      <button class="back-pill" onclick="location.hash = ''">Home ✕</button>
     </div>
     <div class="login-wrapper">
       <h3 style="font-family:'Cinzel',serif; color:var(--accent-color); margin-bottom:14px;">Admin Verification</h3>
       <form onsubmit="event.preventDefault(); loginAdmin();" autocomplete="off">
         <label style="font-size:0.8rem; color:#d4d4d8; display:block; margin-bottom:6px;">Admin ID</label>
-        <input type="text" id="adminUserIn" class="text-input" placeholder="Enter Admin ID" autocomplete="new-password" required>
+        <input type="text" id="adminUserIn" class="text-input" placeholder="Enter Admin ID" required>
         <label style="font-size:0.8rem; color:#d4d4d8; display:block; margin-bottom:6px;">Password</label>
-        <input type="password" id="adminPassIn" class="text-input" placeholder="••••••••" autocomplete="new-password" required>
+        <input type="password" id="adminPassIn" class="text-input" placeholder="••••••••" required>
         <button type="submit" class="btn-primary" style="width:100%; margin-top:6px;">Unlock Dashboard</button>
       </form>
       <p id="loginErr" style="color:#f87171; font-size:0.8rem; margin-top:10px; display:none;"></p>
@@ -788,51 +891,63 @@
 
   <!-- VIEW 4: FULL PAGE ADMIN DASHBOARD (#admin) -->
   <div class="page-view" id="viewAdmin">
-    <!-- Exit Button Safely Placed on Top-Right Corner -->
     <div class="subpage-bar">
-      <strong style="font-family:'Cinzel',serif; color:var(--accent-color);">Admin Dashboard</strong>
-      <button class="back-pill" onclick="logoutAndExit()">Exit Admin ✕</button>
+      <button class="back-pill" onclick="location.hash = ''">← Site</button>
+      <strong style="font-family:'Cinzel',serif; color:var(--accent-color); font-size:0.95rem;">Admin Panel</strong>
+      <button class="lock-pill" onclick="lockAdminPanel()">🔒 Lock</button>
     </div>
 
     <div class="admin-tabs">
-      <button class="atab active" id="tabBtnTheme" onclick="switchAdminPane('paneTheme', this)">🎨 Live Theme</button>
-      <button class="atab" id="tabBtnFolders" onclick="switchAdminPane('paneFolders', this)">📁 Folders & Covers</button>
-      <button class="atab" id="tabBtnInfo" onclick="switchAdminPane('paneInfo', this)">📷 Gear & Studio</button>
+      <button class="atab active" id="tabBtnTheme" onclick="switchAdminPane('paneTheme')">🎨 Live Theme</button>
+      <button class="atab" id="tabBtnFolders" onclick="switchAdminPane('paneFolders')">📁 Folders & Covers</button>
+      <button class="atab" id="tabBtnInfo" onclick="switchAdminPane('paneInfo')">📷 Gear & Studio</button>
     </div>
 
-    <!-- PANE 1: FULL WEBSITE LIVE PREVIEW + INSTANT COLOR PICKER -->
+    <!-- PANE 1: FULL WEBSITE LIVE PREVIEW + 2D SHADE & HUE COLOR PAD -->
     <div class="admin-pane active" id="paneTheme">
-      <div id="liveFullSitePreview" style="padding-bottom: 145px;"></div>
+      <div id="liveFullSitePreview" style="padding-bottom: 245px;"></div>
 
-      <!-- Compact Dock: Changing any color updates full website immediately without Set button -->
-      <div class="live-custom-dock">
-        <div class="dock-grid">
-          <div class="mini-picker">
-            <span>Accent</span>
-            <input type="color" id="pickAccent" value="#d4af37" oninput="instantColor('--accent-color', this.value)">
+      <div class="studio-color-dock">
+        <div class="target-chips">
+          <button class="t-chip active" data-target="accent" onclick="selectColorTarget('accent', this)">
+            <span class="chip-dot" id="dot_accent"></span>Accent
+          </button>
+          <button class="t-chip" data-target="banner1" onclick="selectColorTarget('banner1', this)">
+            <span class="chip-dot" id="dot_banner1"></span>Banner 1
+          </button>
+          <button class="t-chip" data-target="banner2" onclick="selectColorTarget('banner2', this)">
+            <span class="chip-dot" id="dot_banner2"></span>Banner 2
+          </button>
+          <button class="t-chip" data-target="bg" onclick="selectColorTarget('bg', this)">
+            <span class="chip-dot" id="dot_bg"></span>Page BG
+          </button>
+          <button class="t-chip" data-target="card" onclick="selectColorTarget('card', this)">
+            <span class="chip-dot" id="dot_card"></span>Cards
+          </button>
+        </div>
+
+        <div class="shade-pad" id="shadePad">
+          <div class="shade-cursor" id="shadeCursor"></div>
+        </div>
+
+        <input type="range" min="0" max="360" value="45" class="hue-bar" id="hueSlider" oninput="onHueSlide(this.value)">
+
+        <div class="swatch-save-row">
+          <div class="swatches">
+            <span class="swatch-dot" style="background:#d4af37;" onclick="applyPresetHex('#d4af37')"></span>
+            <span class="swatch-dot" style="background:#e11d48;" onclick="applyPresetHex('#e11d48')"></span>
+            <span class="swatch-dot" style="background:#00e5ff;" onclick="applyPresetHex('#00e5ff')"></span>
+            <span class="swatch-dot" style="background:#a855f7;" onclick="applyPresetHex('#a855f7')"></span>
+            <span class="swatch-dot" style="background:#10b981;" onclick="applyPresetHex('#10b981')"></span>
+            <span class="swatch-dot" style="background:#09090c;" onclick="applyPresetHex('#09090c')"></span>
+            <span class="swatch-dot" style="background:#18141c;" onclick="applyPresetHex('#18141c')"></span>
           </div>
-          <div class="mini-picker">
-            <span>Banner 1</span>
-            <input type="color" id="pickBanner1" value="#241b0c" oninput="instantColor('--banner-color-1', this.value)">
-          </div>
-          <div class="mini-picker">
-            <span>Banner 2</span>
-            <input type="color" id="pickBanner2" value="#0f111a" oninput="instantColor('--banner-color-2', this.value)">
-          </div>
-          <div class="mini-picker">
-            <span>Page BG</span>
-            <input type="color" id="pickBg" value="#09090c" oninput="instantColor('--bg-color', this.value)">
-          </div>
-          <div class="mini-picker">
-            <span>Cards</span>
-            <input type="color" id="pickCard" value="#14141b" oninput="instantColor('--card-color', this.value)">
-          </div>
-          <button class="btn-primary" style="padding:7px; font-size:0.78rem;" onclick="saveToFirebase()">Save Theme</button>
+          <button class="btn-primary" style="padding:8px 16px; font-size:0.8rem;" onclick="saveToFirebase()">Save Theme</button>
         </div>
       </div>
     </div>
 
-    <!-- PANE 2: EDIT FOLDER NAME, COVER PHOTO & LINK -->
+    <!-- PANE 2: FOLDERS, COVERS & LINKS -->
     <div class="admin-pane" id="paneFolders">
       <div class="admin-form-wrap">
         <div id="adminFoldersEditorList"></div>
@@ -841,7 +956,7 @@
       </div>
     </div>
 
-    <!-- PANE 3: STUDIO INFO, CALL NUMBER & CAMERA GEAR -->
+    <!-- PANE 3: STUDIO INFO, LOCATION LINK & GEAR -->
     <div class="admin-pane" id="paneInfo">
       <div class="admin-form-wrap">
         <div class="field-card">
@@ -851,6 +966,8 @@
           <input type="tel" id="inCallNumber" class="text-input" placeholder="+91 00000 00000">
           <label>Studio Address</label>
           <input type="text" id="inAddress" class="text-input">
+          <label>Location Map Link (Google Maps URL)</label>
+          <input type="url" id="inMapLink" class="text-input" placeholder="https://maps.app.goo.gl/...">
         </div>
         <div class="field-card">
           <label>Camera Bodies</label>
@@ -872,8 +989,9 @@
       getAuth,
       signInWithEmailAndPassword,
       signOut,
+      onAuthStateChanged,
       setPersistence,
-      browserSessionPersistence
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -898,10 +1016,8 @@
     const db = getFirestore(app);
     const configDocRef = doc(db, "studio_config", "main");
 
-    // Always force fresh login on page reload
-    setPersistence(auth, browserSessionPersistence).then(() => signOut(auth));
+    setPersistence(auth, browserLocalPersistence);
 
-    // Default Initial State
     let siteState = {
       theme: {
         accent: "#d4af37",
@@ -914,6 +1030,7 @@
         studioName: "APEX STUDIO",
         callNumber: "+91 00000 00000",
         address: "Add Studio Location in Admin",
+        mapLink: "https://maps.google.com",
         gear1: "Sony Alpha A7S III & A7 IV",
         gear2: "85mm f/1.4 GM & 35mm f/1.4",
         gear3: "Godox AD600 Pro + DJI Mavic 3"
@@ -975,7 +1092,6 @@
       ambient.appendChild(d);
     }
 
-    // Load Cloud Settings on Start
     async function loadCloudConfig() {
       try {
         const snap = await getDoc(configDocRef);
@@ -986,24 +1102,29 @@
           if (Array.isArray(data.folders) && data.folders.length) siteState.folders = data.folders;
         }
       } catch (e) {
-        console.warn("Using default preview state:", e);
+        console.warn("Using default state:", e);
       }
       renderPublicSite();
-      handleHashRoute();
     }
 
-    // Render Public Website
+    let initialRouteDone = false;
+    onAuthStateChanged(auth, async (user) => {
+      if (!initialRouteDone) {
+        initialRouteDone = true;
+        await loadCloudConfig();
+      }
+      if (user) populateAdminDashboard();
+      handleHashRoute();
+    });
+
     function renderPublicSite() {
-      instantColor("--accent-color", siteState.theme.accent);
-      instantColor("--banner-color-1", siteState.theme.banner1);
-      instantColor("--banner-color-2", siteState.theme.banner2);
-      instantColor("--bg-color", siteState.theme.bg);
-      instantColor("--card-color", siteState.theme.card);
+      applyThemeVars();
 
       const parts = siteState.info.studioName.trim().split(" ");
       const first = parts.shift() || "STUDIO";
       document.getElementById("brandTrigger").innerHTML = `${first} <span>${parts.join(" ")}</span>`;
       document.getElementById("headerCallBtn").href = `tel:${siteState.info.callNumber.replace(/\s+/g, "")}`;
+      document.getElementById("headerMapBtn").href = siteState.info.mapLink || "https://maps.google.com";
       document.getElementById("dispAddress").textContent = `Studio Location: ${siteState.info.address}`;
       document.getElementById("dispPhone").textContent = `Direct Desk: ${siteState.info.callNumber}`;
       document.getElementById("dispGear1").textContent = siteState.info.gear1;
@@ -1024,23 +1145,31 @@
         </div>
       `).join("");
 
-      // Sync full website clone for Live Theme Preview
       document.getElementById("liveFullSitePreview").innerHTML = document.getElementById("homeContentCloneTarget").innerHTML;
     }
 
-    // Extract Folder ID from URL or raw ID
+    function applyThemeVars() {
+      document.documentElement.style.setProperty("--accent-color", siteState.theme.accent);
+      document.documentElement.style.setProperty("--banner-color-1", siteState.theme.banner1);
+      document.documentElement.style.setProperty("--banner-color-2", siteState.theme.banner2);
+      document.documentElement.style.setProperty("--bg-color", siteState.theme.bg);
+      document.documentElement.style.setProperty("--card-color", siteState.theme.card);
+
+      ["accent", "banner1", "banner2", "bg", "card"].forEach(k => {
+        const dot = document.getElementById("dot_" + k);
+        if (dot) dot.style.background = siteState.theme[k];
+      });
+    }
+
     function extractFolderId(input) {
       if (!input) return "";
       const match = input.match(/[-\w]{25,}/);
       return match ? match[0] : input.trim();
     }
 
-    // Fetch Photos & Videos Silently via Apps Script
     async function fetchFolderMedia(folderObj) {
       const fid = extractFolderId(folderObj.sourceLink);
-      if (!fid) {
-        return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
-      }
+      if (!fid) return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
       if (mediaCache[fid]) return mediaCache[fid];
 
       const res = await fetch(`${SCRIPT_URL}?folderId=${encodeURIComponent(fid)}`);
@@ -1052,7 +1181,6 @@
       return [{ type: "img", thumb: folderObj.cover, src: folderObj.cover }];
     }
 
-    // Secret 6-Tap Handler
     let tapCount = 0;
     let tapTimer = null;
     window.handleSecretTap = function () {
@@ -1060,16 +1188,19 @@
       clearTimeout(tapTimer);
       if (tapCount >= 6) {
         tapCount = 0;
-        document.getElementById("adminUserIn").value = "";
-        document.getElementById("adminPassIn").value = "";
-        document.getElementById("loginErr").style.display = "none";
-        location.hash = "admin-login";
+        if (auth.currentUser) {
+          location.hash = "admin/theme";
+        } else {
+          document.getElementById("adminUserIn").value = "";
+          document.getElementById("adminPassIn").value = "";
+          document.getElementById("loginErr").style.display = "none";
+          location.hash = "admin-login";
+        }
       } else {
         tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
       }
     };
 
-    // Admin Login (Auto-appends @gmail.com if only username is entered)
     window.loginAdmin = async function () {
       const rawUser = document.getElementById("adminUserIn").value.trim();
       const pass = document.getElementById("adminPassIn").value;
@@ -1089,12 +1220,11 @@
       }
     };
 
-    window.logoutAndExit = async function () {
+    window.lockAdminPanel = async function () {
       await signOut(auth);
       location.hash = "";
     };
 
-    // Hash Router
     async function handleHashRoute() {
       const hash = location.hash.replace("#", "");
       const parts = hash.split("/");
@@ -1103,6 +1233,10 @@
       document.getElementById("lightboxView").classList.remove("active");
 
       if (parts[0] === "admin-login") {
+        if (auth.currentUser) {
+          location.hash = "admin/theme";
+          return;
+        }
         document.getElementById("viewLogin").classList.add("active");
         window.scrollTo(0, 0);
       } else if (parts[0] === "admin") {
@@ -1149,7 +1283,6 @@
 
     window.addEventListener("hashchange", handleHashRoute);
 
-    // Swipe Gallery Viewer
     function openSwipeViewer(startIdx) {
       const track = document.getElementById("sliderTrack");
       track.innerHTML = currentGalleryItems.map(item => `
@@ -1173,7 +1306,74 @@
       document.getElementById("lbCounter").textContent = `${idx + 1} / ${currentGalleryItems.length}`;
     };
 
-    // Admin Dashboard Helpers
+    let activeColorTarget = "accent";
+    let currentHue = 45;
+    let currentSat = 0.8;
+    let currentVal = 0.85;
+
+    window.selectColorTarget = function (target, chipBtn) {
+      activeColorTarget = target;
+      document.querySelectorAll(".t-chip").forEach(c => c.classList.remove("active"));
+      chipBtn.classList.add("active");
+    };
+
+    function hsvToHex(h, s, v) {
+      let c = v * s;
+      let x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      let m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; b = 0; }
+      else if (h < 120) { r = x; g = c; b = 0; }
+      else if (h < 180) { r = 0; g = c; b = x; }
+      else if (h < 240) { r = 0; g = x; b = c; }
+      else if (h < 300) { r = x; g = 0; b = c; }
+      else { r = c; g = 0; b = x; }
+      const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, "0");
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function updateFromPad() {
+      const hex = hsvToHex(currentHue, currentSat, currentVal);
+      siteState.theme[activeColorTarget] = hex;
+      applyThemeVars();
+    }
+
+    window.onHueSlide = function (h) {
+      currentHue = Number(h);
+      document.getElementById("shadePad").style.backgroundColor = `hsl(${currentHue}, 100%, 50%)`;
+      updateFromPad();
+    };
+
+    window.applyPresetHex = function (hex) {
+      siteState.theme[activeColorTarget] = hex;
+      applyThemeVars();
+    };
+
+    const pad = document.getElementById("shadePad");
+    const cursor = document.getElementById("shadeCursor");
+    let draggingPad = false;
+
+    function moveShadeCursor(clientX, clientY) {
+      const rect = pad.getBoundingClientRect();
+      let x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+      let y = Math.max(0, Math.min(clientY - rect.top, rect.height));
+      cursor.style.left = x + "px";
+      cursor.style.top = y + "px";
+      currentSat = x / rect.width;
+      currentVal = 1 - (y / rect.height);
+      updateFromPad();
+    }
+
+    pad.addEventListener("pointerdown", (e) => {
+      draggingPad = true;
+      pad.setPointerCapture(e.pointerId);
+      moveShadeCursor(e.clientX, e.clientY);
+    });
+    pad.addEventListener("pointermove", (e) => {
+      if (draggingPad) moveShadeCursor(e.clientX, e.clientY);
+    });
+    pad.addEventListener("pointerup", () => { draggingPad = false; });
+
     function activatePane(paneId, btnId) {
       document.querySelectorAll(".atab").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
@@ -1187,24 +1387,15 @@
       else location.hash = "admin/theme";
     };
 
-    window.instantColor = function (cssVar, val) {
-      document.documentElement.style.setProperty(cssVar, val);
-    };
-
     function populateAdminDashboard() {
-      document.getElementById("pickAccent").value = siteState.theme.accent;
-      document.getElementById("pickBanner1").value = siteState.theme.banner1;
-      document.getElementById("pickBanner2").value = siteState.theme.banner2;
-      document.getElementById("pickBg").value = siteState.theme.bg;
-      document.getElementById("pickCard").value = siteState.theme.card;
-
+      applyThemeVars();
       document.getElementById("inStudioName").value = siteState.info.studioName;
       document.getElementById("inCallNumber").value = siteState.info.callNumber;
       document.getElementById("inAddress").value = siteState.info.address;
+      document.getElementById("inMapLink").value = siteState.info.mapLink || "";
       document.getElementById("inGear1").value = siteState.info.gear1;
       document.getElementById("inGear2").value = siteState.info.gear2;
       document.getElementById("inGear3").value = siteState.info.gear3;
-
       renderAdminFolderEditors();
     }
 
@@ -1229,7 +1420,6 @@
       `).join("");
     }
 
-    // Compress cover image on client canvas to stay well within Firestore document size
     window.handleCoverUpload = function (e, idx) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1271,17 +1461,11 @@
 
     window.saveToFirebase = async function () {
       if (!auth.currentUser) return;
-      siteState.theme = {
-        accent: document.getElementById("pickAccent").value,
-        banner1: document.getElementById("pickBanner1").value,
-        banner2: document.getElementById("pickBanner2").value,
-        bg: document.getElementById("pickBg").value,
-        card: document.getElementById("pickCard").value
-      };
       siteState.info = {
         studioName: document.getElementById("inStudioName").value || "APEX STUDIO",
         callNumber: document.getElementById("inCallNumber").value || "+91 00000 00000",
         address: document.getElementById("inAddress").value || "Studio Location",
+        mapLink: document.getElementById("inMapLink").value.trim() || "https://maps.google.com",
         gear1: document.getElementById("inGear1").value,
         gear2: document.getElementById("inGear2").value,
         gear3: document.getElementById("inGear3").value
@@ -1290,13 +1474,11 @@
       try {
         await setDoc(configDocRef, siteState);
         renderPublicSite();
-        alert("Saved securely!");
+        alert("Saved!");
       } catch (err) {
         alert("Save error: " + err.message);
       }
     };
-
-    loadCloudConfig();
   </script>
 </body>
 </html>
